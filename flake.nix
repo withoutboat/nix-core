@@ -17,7 +17,6 @@
     nix-home = {
       url = "github:withoutboat/nix-home";
       inputs.nixpkgs.follows = "nixpkgs";
-      inputs.home-manager.follows = "home-manager";
       inputs.sops-nix.follows = "sops-nix";
     };
 
@@ -70,6 +69,19 @@
       modules = [
         { nixpkgs.pkgs = pkgs; }
         ./hosts/pc-th/default.nix
+        home-manager.nixosModules.home-manager
+        sops-nix.nixosModules.sops
+        stylix.nixosModules.stylix
+      ];
+    };
+
+    nixosConfigurations.lp-lecoo = nixpkgs.lib.nixosSystem {
+      inherit system;
+      specialArgs = { inherit inputs self; };
+
+      modules = [
+        { nixpkgs.pkgs = pkgs; }
+        ./hosts/lp-lecoo/default.nix
         home-manager.nixosModules.home-manager
         sops-nix.nixosModules.sops
         stylix.nixosModules.stylix
