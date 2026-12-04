@@ -40,7 +40,6 @@
       inherit system;
       config.allowUnfree = true;
       overlays = [
-        (import ./pkgs)
         nur.overlays.default
       ];
     };
