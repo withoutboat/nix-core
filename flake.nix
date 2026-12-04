@@ -75,6 +75,20 @@
         stylix.nixosModules.stylix
       ];
     };
+
+    nixosConfigurations.lp-lecoo = nixpkgs.lib.nixosSystem {
+      inherit system;
+      specialArgs = { inherit inputs self; };
+
+      modules = [
+        { nixpkgs.pkgs = pkgs; }
+        ./hosts/lp-lecoo/default.nix
+        { networking.hostName = nixpkgs.lib.mkForce "lp-lecoo"; }
+        home-manager.nixosModules.home-manager
+        sops-nix.nixosModules.sops
+        stylix.nixosModules.stylix
+      ];
+    };
   };
 
 }
