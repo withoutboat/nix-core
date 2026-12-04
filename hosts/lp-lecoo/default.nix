@@ -28,12 +28,12 @@ in
   assertions = lib.optional (hasGeneratedConfiguration && !hasGeneratedHardware) {
     assertion = false;
     message = ''
-      hosts/pc-th/hardware.nix is required once hosts/pc-th/configuration.nix has been generated.
-      Run nixos-bootstrapper again so it writes both files before using nixos-install --flake .#pc-th.
+      hosts/lp-lecoo/hardware.nix is required once hosts/lp-lecoo/configuration.nix has been generated.
+      Run nixos-bootstrapper again so it writes both files before using nixos-install --flake .#lp-lecoo.
     '';
   };
 
-  networking.hostName = "pc-th";
+  networking.hostName = "lp-lecoo";
   networking.networkmanager.enable = true;
 
   time.timeZone = "Asia/Yekaterinburg";
