@@ -16,11 +16,11 @@ let
           device="$candidate"
           break
         fi
-      done < <(blkid -t LABEL=BOOTSTRAPPER -o device 2>/dev/null || true)
+      done < <(blkid -t LABEL=BOOTSTRAP -o device 2>/dev/null || true)
 
       if [ -z "$device" ]; then
-        echo "BOOTSTRAPPER USB partition not found."
-        echo "Expected a USB partition labelled BOOTSTRAPPER."
+        echo "BOOTSTRAP USB partition not found."
+        echo "Expected a USB partition labelled BOOTSTRAP."
         exit 1
       fi
 
