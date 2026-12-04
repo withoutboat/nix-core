@@ -1,0 +1,83 @@
+NixOS Bootstrapper crash log
+Build: version 21 (YubiKey SSH Crash Upload)
+Started: 2026-12-04T21:47:48Z
+
+💾 Target disk set: /dev/nvme0n1. Awaiting EFI selection...
+💿 EFI Choice: Will create new EFI partition on target disk.
+👤 Username registered: withoutboat. Awaiting crypto authority validation...
+🚀 Crypto signature confirmed. Scanning Wi-Fi networks...
+🌐 Network details registered. Initiating deployment sequence...
+📦 Loaded 2 host profiles from nix-core/hosts.
+🎯 Profile target set: lp-lecoo. Starting disk installation...
+🔐 Enrolling YubiKey to LUKS slot (FIDO2)...
+✅ YubiKey enrolled to LUKS successfully.
+warning: input 'nix-home' has an override for a non-existent input 'sops-nix'
+warning: updating lock file "/tmp/nix-build-flake-1740421824/flake.lock":
+• Updated input 'nix-home/home-manager':
+follows 'home-manager'
+→ 'github:nix-community/home-manager/d1cf0f656eb69a0d2806b8ca8c58eeaabb71de7c?narHash=sha256-glxniXYcE4w6t5i0SSfl2iRT1iNcT6n4J52KEZayFDA%3D' (2026-12-04)
+• Added input 'nix-home/home-manager/nixpkgs':
+follows 'nix-home/nixpkgs'
+copying channel...
+building the flake in git+file:///tmp/nix-build-flake-1740421824?ref=refs/heads/master&rev=a462a77c4309369ad1c53d4a9d6eae6eda2b77c6...
+warning: input 'nix-home' has an override for a non-existent input 'sops-nix'
+warning: updating lock file "/tmp/nix-build-flake-1740421824/flake.lock":
+• Updated input 'nix-home/home-manager':
+follows 'home-manager'
+→ 'github:nix-community/home-manager/d1cf0f656eb69a0d2806b8ca8c58eeaabb71de7c?narHash=sha256-glxniXYcE4w6t5i0SSfl2iRT1iNcT6n4J52KEZayFDA%3D' (2026-12-04)
+• Added input 'nix-home/home-manager/nixpkgs':
+follows 'nix-home/nixpkgs'
+copying path '/nix/store/igrbwnqkyn9z88d3kvwhgfrwh6firl0w-source' to 'local'...
+copying path '/nix/store/87acc3w303j54scj52mnaghwbf0mharj-base16-schemes-0-unstable-2026-01-15' from 'https://cache.nixos.org'...
+unpacking 'https://gitlab.com/api/v4/projects/rycee%2Fnur-expressions/repository/archive.tar.gz?sha=2554c0e25259c6ab3e71dac5177f8d38f76a6e1c' into the Git cache...
+copying path '/nix/store/wncl8xn2h8m4ridhjcr98vv5brg9zdkm-source' from 'https://cache.nixos.org'...
+evaluation warning: stdenv.isLinux is deprecated, use stdenv.hostPlatform.isLinux instead
+evaluation warning: The `home-manager.users.withoutboat.programs.nixvim.nixpkgs.source` default value has been affected by your flake input `follows`.
+Nixvim's inputs pin Nixpkgs to `ac6b2166e7a9375683b8e98f860f273222337b16`. Actual Nixpkgs is following `c043004d1c6985732bcc1cbc5a9c9aecbbb4e0f0`.
+Please remove your `inputs.nixvim.inputs.nixpkgs.follows` or explicitly define `home-manager.users.withoutboat.programs.nixvim.nixpkgs.source` to suppress this warning.
+error:
+… while calling the 'head' builtin
+at «github:nixos/nixpkgs/c043004d1c6985732bcc1cbc5a9c9aecbbb4e0f0?narHash=sha256-7QYjT2vHLuX9Z1pdxHXDKCbh1CR3D/2rywB9Tx0MPRg%3D»/lib/attrsets.nix:1729:13:
+1728|           if length values == 1 || pred here (elemAt values 1) (head values) then
+1729|             head values
+|             ^
+1730|           else
+… while evaluating the attribute 'value'
+at «github:nixos/nixpkgs/c043004d1c6985732bcc1cbc5a9c9aecbbb4e0f0?narHash=sha256-7QYjT2vHLuX9Z1pdxHXDKCbh1CR3D/2rywB9Tx0MPRg%3D»/lib/modules.nix:1148:7:
+1147|     // {
+1148|       value = addErrorContext "while evaluating the option `${showOption loc}':" value;
+|       ^
+1149|       inherit (res.defsFinal') highestPrio;
+… while evaluating the option `system.build.toplevel':
+… while evaluating definitions from `/nix/store/igrbwnqkyn9z88d3kvwhgfrwh6firl0w-source/nixos/modules/system/activation/top-level.nix':
+… while evaluating the option `warnings':
+… while evaluating definitions from `/nix/store/igrbwnqkyn9z88d3kvwhgfrwh6firl0w-source/nixos/modules/system/boot/systemd.nix':
+… while evaluating the option `systemd.services.home-manager-withoutboat.serviceConfig':
+… while evaluating definitions from `/nix/store/9drvbpzrxhn8p6cq6jc939x4jzingbr5-source/nixos':
+… while evaluating the option `home-manager.users.withoutboat.home.file."/home/withoutboat/.config/fontconfig/conf.d/10-hm-fonts.conf".source':
+… while evaluating definitions from `/nix/store/9drvbpzrxhn8p6cq6jc939x4jzingbr5-source/modules/misc/xdg':
+… while evaluating the option `home-manager.users.withoutboat.xdg.configFile."fontconfig/conf.d/10-hm-fonts.conf".source':
+… while evaluating definitions from `/nix/store/9drvbpzrxhn8p6cq6jc939x4jzingbr5-source/modules/misc/fontconfig.nix':
+… while evaluating the option `home-manager.users.withoutboat.fonts.fontconfig.configFile.fonts.source':
+… while evaluating definitions from `/nix/store/9drvbpzrxhn8p6cq6jc939x4jzingbr5-source/modules/misc/fontconfig.nix':
+… while evaluating the option `home-manager.users.withoutboat.fonts.fontconfig.configFile.fonts.settings':
+… while evaluating definitions from `/nix/store/9drvbpzrxhn8p6cq6jc939x4jzingbr5-source/modules/misc/fontconfig.nix':
+(stack trace truncated; use '--show-trace' to show the full, detailed trace)
+error: Refusing to evaluate package 'vimplugin-git-conflict.nvim-2.1.0' in /nix/store/igrbwnqkyn9z88d3kvwhgfrwh6firl0w-source/pkgs/applications/editors/vim/plugins/overrides.nix:1657 because it has an unfree license (‘unfree’)
+a) To temporarily allow unfree packages, you can use an environment variable
+for a single invocation of the nix tools.
+$ export NIXPKGS_ALLOW_UNFREE=1
+Note: When using `nix shell`, `nix build`, `nix develop`, etc with a flake,
+then pass `--impure` in order to allow use of environment variables.
+b) For `nixos-rebuild` you can set
+{ nixpkgs.config.allowUnfree = true; }
+in configuration.nix to override this.
+Alternatively you can configure a predicate to allow specific packages:
+{ nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [
+"git-conflict.nvim"
+];
+}
+c) For `nix-env`, `nix-build`, `nix-shell` or any other Nix command you can add
+{ allowUnfree = true; }
+to ~/.config/nixpkgs/config.nix.
+INSTALLATION FAILED: nixos-install deployment broke: exit status 1
