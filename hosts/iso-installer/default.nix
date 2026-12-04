@@ -35,13 +35,10 @@ let
       trap 'umount "$mount_point" || true' EXIT
 
       binary="$mount_point/bootstrapper/nixos-bootstrapper"
-      hosts="$mount_point/bootstrapper/hosts.json"
 
-      if [ ! -x "$binary" ] || [ ! -f "$hosts" ]; then
-        echo "Bootstrapper files are missing or incomplete."
-        echo "Expected:"
-        echo "  $binary (executable)"
-        echo "  $hosts"
+      if [ ! -x "$binary" ]; then
+        echo "Bootstrapper binary is missing or not executable."
+        echo "Expected: $binary"
         exit 1
       fi
 
@@ -66,11 +63,11 @@ in
     git
     cryptsetup
     zfs
-    parted             # partprobe
-    gptfdisk           # sgdisk
-    dosfstools         # mkfs.fat (boot раздел)
-    e2fsprogs          # mkfs.ext4 (root раздел)
-    pciutils           # lspci (детекция GPU в скрипте)
+    parted
+    gptfdisk
+    dosfstools
+    e2fsprogs
+    pciutils
     bootstrapperLauncher
   ];
 
