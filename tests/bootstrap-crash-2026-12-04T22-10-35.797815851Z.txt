@@ -1,0 +1,73 @@
+NixOS Bootstrapper crash log
+Build: version 23 (Refresh deployment flake inputs)
+Started: 2026-12-04T22:07:21Z
+
+💾 Target disk set: /dev/nvme0n1. Awaiting EFI selection...
+💿 EFI Choice: Will create new EFI partition on target disk.
+👤 Username registered: withoutboat. Awaiting crypto authority validation...
+🔐 Reusing Wi-Fi credentials from the previous hot-reload session.
+📦 Loaded 2 host profiles from nix-core/hosts.
+🎯 Profile target set: lp-lecoo. Starting disk installation...
+🔄 Refreshing nix-home and nix-neovim flake inputs...
+✅ Refreshed nix-home and nix-neovim revisions in nix-core/flake.lock.
+🔐 Enrolling YubiKey to LUKS slot (FIDO2)...
+✅ YubiKey enrolled to LUKS successfully.
+copying channel...
+building the flake in git+file:///tmp/nix-build-flake-3376781994?ref=refs/heads/master&rev=cae67c170f1d7ba3b65a637ec8c4d870843538a6...
+copying path '/nix/store/igrbwnqkyn9z88d3kvwhgfrwh6firl0w-source' to 'local'...
+unpacking 'github:withoutboat/nix-hyprland/a4bf80ff613c816b04231b2b006275fd394d040e?narHash=sha256-yrxDF3601MgVmXo5Qq4ZDrgT78SDKfismvKqF/cnzK8%3D' into the Git cache...
+unpacking 'github:nix-community/nixvim/afcfb8c1dc075881bbaa6fa5745aebbdb179f8b8?narHash=sha256-ezmg5oQSZWYdmomx6K1J%2B/6w7dRc7bquDMggc8eAE28%3D' into the Git cache...
+unpacking 'github:hercules-ci/flake-parts/31729ca8cbdb4fa927b34e5f4353e6a83f39e993?narHash=sha256-glZLQlzIn1fXH6PazR2iUmTo7kzzyYSshrWhLS9TqCU%3D' into the Git cache...
+copying path '/nix/store/q55nzxqgv4jksdpfa8b5pla6dfqwapz3-source' from 'https://cache.nixos.org'...
+copying path '/nix/store/87acc3w303j54scj52mnaghwbf0mharj-base16-schemes-0-unstable-2026-01-15' from 'https://cache.nixos.org'...
+unpacking 'https://gitlab.com/api/v4/projects/rycee%2Fnur-expressions/repository/archive.tar.gz?sha=2554c0e25259c6ab3e71dac5177f8d38f76a6e1c' into the Git cache...
+unpacking 'github:hyprwm/Hyprland/1b85c7aa1b5c41d906880f0f495bcd0749a23175?narHash=sha256-b59oP/YeH0kug0tBpPThWjOzIvcMB646rE9HySEyz24%3D' into the Git cache...
+copying path '/nix/store/wncl8xn2h8m4ridhjcr98vv5brg9zdkm-source' from 'https://cache.nixos.org'...
+evaluation warning: stdenv.isLinux is deprecated, use stdenv.hostPlatform.isLinux instead
+unpacking 'github:withoutboat/nix-bin/f31c013f4d6a98d4c688b136e8ab652da5d927b7?narHash=sha256-qkL7gnn3n6d29fDH/Q0ptgOCAcQ1kVpp4lt2bGFlITo%3D' into the Git cache...
+error:
+… while calling the 'head' builtin
+at «github:nixos/nixpkgs/c043004d1c6985732bcc1cbc5a9c9aecbbb4e0f0?narHash=sha256-7QYjT2vHLuX9Z1pdxHXDKCbh1CR3D/2rywB9Tx0MPRg%3D»/lib/attrsets.nix:1729:13:
+1728|           if length values == 1 || pred here (elemAt values 1) (head values) then
+1729|             head values
+|             ^
+1730|           else
+… while evaluating the attribute 'value'
+at «github:nixos/nixpkgs/c043004d1c6985732bcc1cbc5a9c9aecbbb4e0f0?narHash=sha256-7QYjT2vHLuX9Z1pdxHXDKCbh1CR3D/2rywB9Tx0MPRg%3D»/lib/modules.nix:1148:7:
+1147|     // {
+1148|       value = addErrorContext "while evaluating the option `${showOption loc}':" value;
+|       ^
+1149|       inherit (res.defsFinal') highestPrio;
+… while evaluating the option `system.build.toplevel':
+… while evaluating definitions from `/nix/store/igrbwnqkyn9z88d3kvwhgfrwh6firl0w-source/nixos/modules/system/activation/top-level.nix':
+… while evaluating the option `warnings':
+… while evaluating definitions from `/nix/store/igrbwnqkyn9z88d3kvwhgfrwh6firl0w-source/nixos/modules/system/boot/systemd.nix':
+… while evaluating the option `systemd.services.home-manager-withoutboat.serviceConfig':
+… while evaluating definitions from `/nix/store/9drvbpzrxhn8p6cq6jc939x4jzingbr5-source/nixos':
+… while evaluating the option `home-manager.users.withoutboat.home.file."/home/withoutboat/.config/fontconfig/conf.d/10-hm-fonts.conf".source':
+… while evaluating definitions from `/nix/store/9drvbpzrxhn8p6cq6jc939x4jzingbr5-source/modules/misc/xdg':
+… while evaluating the option `home-manager.users.withoutboat.xdg.configFile."fontconfig/conf.d/10-hm-fonts.conf".source':
+… while evaluating definitions from `/nix/store/9drvbpzrxhn8p6cq6jc939x4jzingbr5-source/modules/misc/fontconfig.nix':
+… while evaluating the option `home-manager.users.withoutboat.fonts.fontconfig.configFile.fonts.source':
+… while evaluating definitions from `/nix/store/9drvbpzrxhn8p6cq6jc939x4jzingbr5-source/modules/misc/fontconfig.nix':
+… while evaluating the option `home-manager.users.withoutboat.fonts.fontconfig.configFile.fonts.settings':
+… while evaluating definitions from `/nix/store/9drvbpzrxhn8p6cq6jc939x4jzingbr5-source/modules/misc/fontconfig.nix':
+(stack trace truncated; use '--show-trace' to show the full, detailed trace)
+error: Refusing to evaluate package 'copilot-language-server-1.543.0' in /nix/store/q55nzxqgv4jksdpfa8b5pla6dfqwapz3-source/pkgs/by-name/co/copilot-language-server/package.nix:73 because it has an unfree license (‘GitHub Copilot License’)
+a) To temporarily allow unfree packages, you can use an environment variable
+for a single invocation of the nix tools.
+$ export NIXPKGS_ALLOW_UNFREE=1
+Note: When using `nix shell`, `nix build`, `nix develop`, etc with a flake,
+then pass `--impure` in order to allow use of environment variables.
+b) For `nixos-rebuild` you can set
+{ nixpkgs.config.allowUnfree = true; }
+in configuration.nix to override this.
+Alternatively you can configure a predicate to allow specific packages:
+{ nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [
+"copilot-language-server"
+];
+}
+c) For `nix-env`, `nix-build`, `nix-shell` or any other Nix command you can add
+{ allowUnfree = true; }
+to ~/.config/nixpkgs/config.nix.
+INSTALLATION FAILED: nixos-install deployment broke: exit status 1
