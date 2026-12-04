@@ -1,155 +1,196 @@
 # NixOS Bootstrapper USB
 
-This guide describes the USB layout expected by the ISO installer when the
-bootstrapper is loaded from removable media instead of being embedded in the
-ISO.
+This guide explains how to create the installer USB and install/update the
+external Linux bootstrapper on its writable `BOOTSTRAPPER` partition.
 
-## USB layout
+The USB has two parts:
 
-The USB drive contains two parts:
+- The bootable NixOS installer image written to the whole USB device.
+- A writable ExFAT partition labelled `BOOTSTRAPPER`.
 
-- The bootable NixOS installer ISO, written to the whole device.
-- A separate writable data partition labelled `BOOTSTRAPPER`.
+The ISO launcher loads `bootstrapper/nixos-bootstrapper` from that partition.
+The bootstrapper discovers host profiles from directories in
+`nix-core/hosts/` after networking is configured; a `hosts.json` file is
+not used.
 
-Place the bootstrapper files at the root of that data partition:
+## macOS: write the ISO and prepare the data partition
 
-```text
-BOOTSTRAPPER/
-└── bootstrapper/
-    ├── nixos-bootstrapper
-    └── hosts.json
-```
-
-Example `hosts.json`:
-
-```json
-{
-  "hosts": [
-    "pc-th",
-    "lp-lecoo"
-  ]
-}
-```
-
-The ISO-side launcher is expected to look for
-`/bootstrapper/nixos-bootstrapper` and `/bootstrapper/hosts.json` on the
-mounted `BOOTSTRAPPER` partition. The launcher implementation must be present
-in the ISO for this layout to work; placing these files on a USB by itself does
-not change an already-built ISO.
-
-## Write the ISO on macOS
-
-1. Identify the USB device:
+1. Find the USB device:
 
    ```sh
    diskutil list
    ```
 
-2. Unmount it (replace `diskN` with the whole-disk identifier, not a partition):
+2. Set the whole-disk identifier once. Use the disk identifier (for example
+   `disk4`), not a partition identifier such as `disk4s1`:
 
    ```sh
-   diskutil unmountDisk /dev/diskN
+   export USB_DISK="diskN"
+   export USB_RAW_DISK="/dev/r${USB_DISK}"
    ```
 
-3. Write the ISO to the whole device. This destroys all existing data on it:
+   Double-check the selected device before continuing:
 
    ```sh
-   sudo dd if=/path/to/nixos-custom-installer.iso of=/dev/rdiskN bs=4m
+   diskutil info "/dev/${USB_DISK}"
+   ```
+
+3. Unmount the whole USB device and write the ISO. **This erases all data on
+   the selected USB device.**
+
+   ```sh
+   diskutil unmountDisk "/dev/${USB_DISK}"
+   sudo dd if="/path/to/nixos-custom-installer.iso" of="${USB_RAW_DISK}" bs=4m
    sync
    ```
 
-4. Add a writable ExFAT partition in the remaining free space:
+4. Add an ExFAT partition in the remaining free space and label it
+   `BOOTSTRAPPER`:
 
    ```sh
-   sudo diskutil addPartition diskN ExFAT BOOTSTRAPPER 0
+   sudo diskutil addPartition "${USB_DISK}" ExFAT BOOTSTRAPPER 0
    ```
 
-   This requires a GPT partition map and unallocated space after the ISO
-   partitions. If `diskutil` reports that no suitable space is available, stop
-   here; do not repartition or erase the disk, because that would destroy the
-   bootable ISO layout.
+   This only works when the written ISO leaves unallocated space and the
+   partition map supports adding a partition. If the command cannot find
+   suitable free space, stop. Do not erase or repartition the whole disk.
 
-5. Check the result and mount the new partition:
+5. Mount the new partition and store its mount path in an environment variable:
 
    ```sh
-   diskutil list diskN
-   diskutil mountDisk diskN
+   diskutil list "${USB_DISK}"
+   diskutil mountDisk "${USB_DISK}"
+   export BOOTSTRAPPER_MOUNT="/Volumes/BOOTSTRAPPER"
    ```
 
-   The new volume should be mounted as `/Volumes/BOOTSTRAPPER`.
+   Confirm that `${BOOTSTRAPPER_MOUNT}` is the mounted ExFAT volume before
+   copying files.
 
-## Write the ISO on Linux
+## Linux: write the ISO and prepare the data partition
 
-1. Identify the USB device carefully:
+1. Identify the USB device:
 
    ```sh
-   lsblk -o NAME,SIZE,MODEL,TRAN,FSTYPE,MOUNTPOINTS
+   lsblk -o NAME,SIZE,MODEL,TRAN,FSTYPE,LABEL,MOUNTPOINTS
    ```
 
-2. Unmount any mounted partitions belonging to it, then write the ISO to the
-   whole device (replace `/dev/sdX`; do not use a partition such as
-   `/dev/sdX1`). This destroys all existing data on the device:
+2. Set the whole-disk device (for example `/dev/sdX`, never a partition):
 
    ```sh
-   sudo umount /dev/sdX?* 2>/dev/null || true
-   sudo dd if=/path/to/nixos-custom-installer.iso of=/dev/sdX bs=4M status=progress conv=fsync
+   export USB_DISK="/dev/sdX"
    ```
 
-3. If the ISO image contains a GPT partition map and the USB has unallocated
-   space after the ISO partitions, relocate the backup GPT header and create a
-   new partition in the remaining space:
+   Verify it carefully:
 
    ```sh
-   sudo sgdisk -e /dev/sdX
-   sudo sgdisk -n 0:0:0 -t 0:0700 -c 0:BOOTSTRAPPER /dev/sdX
-   sudo partprobe /dev/sdX
-   lsblk -o NAME,SIZE,FSTYPE,LABEL /dev/sdX
+   lsblk "${USB_DISK}"
    ```
 
-   Identify the newly created partition from the output (for example,
-   `/dev/sdX3`). Do not assume its number.
-
-4. Format only that new partition as ExFAT:
+3. Unmount its mounted partitions and write the ISO. **This erases all data on
+   the selected USB device.**
 
    ```sh
-   sudo mkfs.exfat -n BOOTSTRAPPER /dev/sdXN
+   while read -r partition; do
+     sudo umount "$partition"
+   done < <(lsblk -lnpo NAME,MOUNTPOINT "${USB_DISK}" | awk 'NF > 1 {print $1}')
+   sudo dd if="/path/to/nixos-custom-installer.iso" of="${USB_DISK}" bs=4M status=progress conv=fsync
    ```
 
-   Replace `/dev/sdXN` with the partition identified in the previous step.
+4. If the ISO has a GPT partition map and leaves unallocated space after its
+   partitions, create a new partition in that space:
 
-If the ISO does not contain a GPT partition map, or there is no unallocated
-space available, do not run the partition commands above. The partition layout
-must be inspected and handled specifically rather than recreating the
-partition table blindly.
+   ```sh
+   sudo sgdisk -e "${USB_DISK}"
+   sudo sgdisk -n 0:0:0 -t 0:0700 -c 0:BOOTSTRAPPER "${USB_DISK}"
+   sudo partprobe "${USB_DISK}"
+   lsblk -o NAME,SIZE,FSTYPE,LABEL "${USB_DISK}"
+   ```
 
-## Copy or update the bootstrapper
+   Identify the new partition from the output; do not assume its number. Set it
+   explicitly, for example:
 
-Mount the writable `BOOTSTRAPPER` volume and create the directory:
+   ```sh
+   export BOOTSTRAPPER_PARTITION="/dev/sdX3"
+   ```
+
+5. Format **only the newly created partition** as ExFAT:
+
+   ```sh
+   sudo mkfs.exfat -n BOOTSTRAPPER "${BOOTSTRAPPER_PARTITION}"
+   ```
+
+6. Mount it and save the mount path:
+
+   ```sh
+   export BOOTSTRAPPER_MOUNT="/mnt/BOOTSTRAPPER"
+   sudo mkdir -p "${BOOTSTRAPPER_MOUNT}"
+   sudo mount "${BOOTSTRAPPER_PARTITION}" "${BOOTSTRAPPER_MOUNT}"
+   ```
+
+   If the ISO has no GPT partition map or leaves no unallocated space, stop
+   and inspect the actual layout. Do not recreate the partition table blindly.
+
+## Extract and install the bootstrapper archive
+
+Download the release asset
+`nixos-bootstrapper-linux-amd64.tar.gz` from the
+[nixos-bootstrapper Releases](https://github.com/withoutboat/nixos-bootstrapper/releases).
+The archive contains the executable at its root.
+
+Set the archive path (adjust it if the browser saved it elsewhere):
 
 ```sh
-mkdir -p /path/to/BOOTSTRAPPER/bootstrapper
+export BOOTSTRAPPER_ARCHIVE="$HOME/Downloads/nixos-bootstrapper-linux-amd64.tar.gz"
 ```
 
-Copy the Linux AMD64 release binary and host list:
+Create the expected directory and extract the archive directly into it:
 
 ```sh
-cp ./nixos-bootstrapper /path/to/BOOTSTRAPPER/bootstrapper/nixos-bootstrapper
-cp ./hosts.json /path/to/BOOTSTRAPPER/bootstrapper/hosts.json
-chmod +x /path/to/BOOTSTRAPPER/bootstrapper/nixos-bootstrapper
+mkdir -p "${BOOTSTRAPPER_MOUNT}/bootstrapper"
+tar -xzf "${BOOTSTRAPPER_ARCHIVE}" -C "${BOOTSTRAPPER_MOUNT}/bootstrapper"
+chmod +x "${BOOTSTRAPPER_MOUNT}/bootstrapper/nixos-bootstrapper"
+sync
 ```
 
-To update the bootstrapper or add a host later, replace the binary or edit
-`hosts.json` on this writable partition. There is no need to rewrite the ISO
-for those changes.
+The resulting layout must be:
+
+```text
+BOOTSTRAPPER/
+└── bootstrapper/
+    └── nixos-bootstrapper
+```
+
+Check the result:
+
+```sh
+ls -l "${BOOTSTRAPPER_MOUNT}/bootstrapper/nixos-bootstrapper"
+```
+
+On macOS, safely eject the USB when finished:
+
+```sh
+diskutil eject "${USB_DISK}"
+```
+
+On Linux:
+
+```sh
+sync
+sudo umount "${BOOTSTRAPPER_MOUNT}"
+sudo eject "${USB_DISK}"
+```
+
+To update the bootstrapper later, mount the existing `BOOTSTRAPPER` volume
+and repeat only the archive extraction commands. There is no need to rewrite
+the ISO.
 
 ## Important
 
-- The USB device is completely overwritten when the ISO is written with
-  `dd`. Verify the target device before running the command.
-- Keep the ISO boot partitions intact. Do not run `diskutil partitionDisk`,
-  `fdisk`, or a whole-disk formatting command after writing the ISO.
-- The binary must match the architecture supported by the installer
-  (currently Linux AMD64).
-- This guide documents the intended removable-media contract. It becomes
-  operational only after the ISO launcher is changed to discover and execute
-  the bootstrapper from the `BOOTSTRAPPER` partition.
+- Verify `USB_DISK` before running `dd`: the command overwrites the selected
+  whole device.
+- Never run `mkfs.exfat` against `USB_DISK`; format only the new
+  `BOOTSTRAPPER_PARTITION`.
+- Keep the ISO boot partitions intact. Do not run whole-disk formatting or
+  partition-table recreation after writing the ISO.
+- This release workflow currently produces a Linux AMD64 binary. It is for
+  x86-64 Intel/AMD machines, not ARM64.
