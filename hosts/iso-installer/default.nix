@@ -7,6 +7,7 @@ let
     text = ''
       mount_point="/run/nixos-bootstrapper"
       device=""
+      loop_device=""
 
       # Search every matching label; do not accidentally use an internal disk.
       while IFS= read -r candidate; do
@@ -24,15 +25,30 @@ let
         exit 1
       fi
 
+      parent="$(lsblk -ndo PKNAME "$device")"
+      parent_device="/dev/$parent"
+      partition_name="''${device##*/}"
+      start_sector="$(cat "/sys/class/block/$partition_name/start")"
+      size_bytes="$(blockdev --getsize64 "$device")"
+      offset_bytes=$((start_sector * 512))
+
+      # The ISO9660 filesystem is mounted from the whole USB device. Opening
+      # its partition node directly can fail with EBUSY, so expose that byte
+      # range through a read-only loop device instead.
+      loop_device="$(losetup --find --show --read-only \
+        --offset "$offset_bytes" \
+        --sizelimit "$size_bytes" \
+        "$parent_device")"
+
       mkdir -p "$mount_point"
-      if ! mount -o ro,exec,nosuid,nodev "$device" "$mount_point"; then
-        echo "Failed to mount $device."
+      # Keep the loop device and mount alive while the bootstrapper runs.
+      # Release both so the tty1 login hook can be invoked again safely.
+      trap 'umount "$mount_point" 2>/dev/null || true; losetup --detach "$loop_device" 2>/dev/null || true' EXIT
+
+      if ! mount -o ro,exec,nosuid,nodev "$loop_device" "$mount_point"; then
+        echo "Failed to mount BOOTSTRAP partition from $device."
         exit 1
       fi
-
-      # Keep the partition mounted while the bootstrapper runs, then release it
-      # so the login hook can be safely invoked again after the child exits.
-      trap 'umount "$mount_point" || true' EXIT
 
       binary="$mount_point/bootstrapper/nixos-bootstrapper"
 
