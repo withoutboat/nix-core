@@ -27,7 +27,7 @@ let
 
       parent="$(lsblk -ndo PKNAME "$device")"
       parent_device="/dev/$parent"
-      partition_name="${device##*/}"
+      partition_name="''${device##*/}"
       start_sector="$(cat "/sys/class/block/$partition_name/start")"
       size_bytes="$(blockdev --getsize64 "$device")"
       offset_bytes=$((start_sector * 512))
