@@ -30,6 +30,10 @@ let
         exit 1
       fi
 
+      # Keep the partition mounted while the bootstrapper runs, then release it
+      # so the login hook can be safely invoked again after the child exits.
+      trap 'umount "$mount_point" || true' EXIT
+
       binary="$mount_point/bootstrapper/nixos-bootstrapper"
       hosts="$mount_point/bootstrapper/hosts.json"
 
@@ -38,11 +42,10 @@ let
         echo "Expected:"
         echo "  $binary (executable)"
         echo "  $hosts"
-        umount "$mount_point" || true
         exit 1
       fi
 
-      exec "$binary"
+      "$binary"
     '';
   };
 in
@@ -70,6 +73,12 @@ in
     pciutils           # lspci (детекция GPU в скрипте)
     bootstrapperLauncher
   ];
+
+  users.users.greeter = {
+    isSystemUser = true;
+    group = "greeter";
+  };
+  users.groups.greeter = {};
 
   services.getty.autologinUser = pkgs.lib.mkForce "root";
 
