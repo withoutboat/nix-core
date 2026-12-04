@@ -52,6 +52,13 @@ in
     ../../modules/yubikey.nix
   ];
 
+  # NixOS 27.05 requires the greeter account's type and primary group explicitly.
+  users.users.greeter = {
+    isSystemUser = true;
+    group = "greeter";
+  };
+  users.groups.greeter = {};
+
   networking.hostName = "nixos-core-installer";
   networking.networkmanager.enable = true;
 
