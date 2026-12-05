@@ -1,0 +1,51 @@
+NixOS Bootstrapper crash log
+Build: version 32 (Full-history flake deployment)
+Started: 2026-12-05T00:39:32Z
+
+💾 Target disk set: /dev/nvme0n1. Awaiting EFI selection...
+💿 EFI Choice: Will create new EFI partition on target disk.
+👤 Username registered: withoutboat. Awaiting crypto authority validation...
+🔐 Reusing Wi-Fi credentials from the previous hot-reload session.
+📌 Cloned nix-core origin HEAD: 491df35243b3e480532c0f0185411e33d6b674f4
+🔄 Resolving deployment flake inputs before any destructive disk operation...
+✅ First-party nix-home, nix-neovim and nix-hyprland inputs refreshed; third-party lock entries preserved.
+📦 Loaded 2 host profiles from nix-core/hosts.
+🎯 Profile target set: lp-lecoo. Starting disk installation...
+📌 Deployment flake source: /tmp/nix-core-bootstrap-3061706845/nix-core (commit dd3a3357f52ec4e20e83e8c911b1374371365509)
+copying channel...
+building the flake in git+file:///tmp/nix-core-bootstrap-3061706845/nix-core?ref=refs/heads/main&rev=dd3a3357f52ec4e20e83e8c911b1374371365509...
+copying path '/nix/store/igrbwnqkyn9z88d3kvwhgfrwh6firl0w-source' to 'local'...
+copying path '/nix/store/q55nzxqgv4jksdpfa8b5pla6dfqwapz3-source' to 'local'...
+copying path '/nix/store/87acc3w303j54scj52mnaghwbf0mharj-base16-schemes-0-unstable-2026-01-15' to 'local'...
+unpacking 'https://gitlab.com/api/v4/projects/rycee%2Fnur-expressions/repository/archive.tar.gz?sha=2554c0e25259c6ab3e71dac5177f8d38f76a6e1c' into the Git cache...
+copying path '/nix/store/59pnz1gpkii5dk7yqicznp9b4rxcnp63-source' to 'local'...
+error:
+… while calling the 'head' builtin
+at «github:nixos/nixpkgs/c043004d1c6985732bcc1cbc5a9c9aecbbb4e0f0?narHash=sha256-7QYjT2vHLuX9Z1pdxHXDKCbh1CR3D/2rywB9Tx0MPRg%3D»/lib/attrsets.nix:1729:13:
+1728|           if length values == 1 || pred here (elemAt values 1) (head values) then
+1729|             head values
+|             ^
+1730|           else
+… while evaluating the attribute 'value'
+at «github:nixos/nixpkgs/c043004d1c6985732bcc1cbc5a9c9aecbbb4e0f0?narHash=sha256-7QYjT2vHLuX9Z1pdxHXDKCbh1CR3D/2rywB9Tx0MPRg%3D»/lib/modules.nix:1148:7:
+1147|     // {
+1148|       value = addErrorContext "while evaluating the option `${showOption loc}':" value;
+|       ^
+1149|       inherit (res.defsFinal') highestPrio;
+… while evaluating the option `system.build.toplevel':
+… while evaluating definitions from `/nix/store/igrbwnqkyn9z88d3kvwhgfrwh6firl0w-source/nixos/modules/system/activation/top-level.nix':
+… while evaluating the option `assertions':
+… while evaluating definitions from `/nix/store/9drvbpzrxhn8p6cq6jc939x4jzingbr5-source/nixos/common.nix':
+… while evaluating the option `home-manager.users.withoutboat.assertions':
+… while evaluating definitions from `/nix/store/9drvbpzrxhn8p6cq6jc939x4jzingbr5-source/modules/misc/xdg/portal.nix':
+… while evaluating the option `home-manager.users.withoutboat.xdg.portal.enable':
+… while evaluating definitions from `/nix/store/9drvbpzrxhn8p6cq6jc939x4jzingbr5-source/modules/services/window-managers/hyprland':
+… while evaluating the option `home-manager.users.withoutboat.wayland.windowManager.hyprland.finalPortalPackage':
+(stack trace truncated; use '--show-trace' to show the full, detailed trace)
+error: function 'anonymous lambda' called with unexpected argument 'hyprland'
+at «github:hyprwm/xdg-desktop-portal-hyprland/ab25d91b0666f5cb45409b64a4d1e3b4fdd52262?narHash=sha256-QmPfukqqW/RV8dWbgIqyDFbmESc%2BIfwoWj99Lm9zqVU%3D»/nix/default.nix:1:1:
+1| {
+| ^
+2|   lib,
+Did you mean hyprlang?
+INSTALLATION FAILED: nixos-install deployment broke: exit status 1
