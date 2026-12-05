@@ -28,6 +28,8 @@ sudo nixos-rebuild switch --flake .#pc-th
 
 ## Network Diagnostics & Tests
 
+For USB creation, initial bootstrapper installation, and the one-time update procedure for existing USB drives, see [docs/bootstrapper.md](docs/bootstrapper.md).
+
 For network diagnostics, connectivity checks, and split-tunnel inspection tools, see [tests/README.md](tests/README.md).
 
 ## Network Architecture & AmneziaWG Integration (`pc-th`)
