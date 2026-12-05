@@ -52,7 +52,9 @@ in
     luks.devices."cryptroot" = pkgs.lib.mkForce {
       device = "/dev/disk/by-partlabel/disk-main-luks";
       preLVM = true;
-      crypttabExtraOpts = [ "fido2-device=auto" "fido2-with-user-presence=yes" ];
+      # FIDO2 PIN and user-presence requirements are stored in the LUKS2
+      # systemd-fido2 token by systemd-cryptenroll during bootstrap.
+      crypttabExtraOpts = [ "fido2-device=auto" ];
     };
   };
 
