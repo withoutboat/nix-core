@@ -69,6 +69,7 @@
       modules = [
         { nixpkgs.pkgs = pkgs; }
         ./hosts/pc-th/default.nix
+        ./modules/home-manager-pkgs.nix
         home-manager.nixosModules.home-manager
         sops-nix.nixosModules.sops
         stylix.nixosModules.stylix
@@ -82,6 +83,7 @@
       modules = [
         { nixpkgs.pkgs = pkgs; }
         ./hosts/lp-lecoo/default.nix
+        ./modules/home-manager-pkgs.nix
         home-manager.nixosModules.home-manager
         sops-nix.nixosModules.sops
         stylix.nixosModules.stylix
