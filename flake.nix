@@ -4,11 +4,6 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
-    home-manager = {
-      url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -18,6 +13,7 @@
       url = "github:withoutboat/nix-home";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.sops-nix.follows = "sops-nix";
+      inputs.nur.follows = "nur";
     };
 
     nur = {
@@ -31,7 +27,7 @@
     };
   };
 
-  outputs = { self, nixpkgs, home-manager, nix-home, sops-nix, nur, stylix, ... }@inputs:
+  outputs = { self, nixpkgs, nix-home, sops-nix, nur, stylix, ... }@inputs:
   let
     system = "x86_64-linux";
 
@@ -69,7 +65,7 @@
       modules = [
         { nixpkgs.pkgs = pkgs; }
         ./hosts/pc-th/default.nix
-        home-manager.nixosModules.home-manager
+        nix-home.nixosModules.home-manager
         sops-nix.nixosModules.sops
         stylix.nixosModules.stylix
       ];
@@ -82,7 +78,7 @@
       modules = [
         { nixpkgs.pkgs = pkgs; }
         ./hosts/lp-lecoo/default.nix
-        home-manager.nixosModules.home-manager
+        nix-home.nixosModules.home-manager
         sops-nix.nixosModules.sops
         stylix.nixosModules.stylix
       ];
