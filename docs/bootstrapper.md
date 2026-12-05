@@ -195,7 +195,7 @@ add partition 3 to the existing MBR; they do not create a new partition table.
 
 Download the Linux AMD64 release archive from the
 [nixos-bootstrapper Releases](https://github.com/withoutboat/nixos-bootstrapper/releases).
-The archive contains the executable `nixos-bootstrapper` at its root.
+The archive contains the executable `nixos-bootstrapper` at its root. The current release is available from the [latest release download](https://github.com/withoutboat/nixos-bootstrapper/releases/latest/download/nixos-bootstrapper-linux-amd64.tar.gz).
 
 Set the archive path to the file you downloaded:
 
@@ -240,9 +240,87 @@ sudo umount "${BOOTSTRAP_MOUNT}"
 sudo eject "${USB_DISK}"
 ```
 
-To update the bootstrapper later, mount the existing `BOOTSTRAP` volume and
-repeat only the archive extraction commands. There is no need to rewrite the
-ISO.
+### Update an existing USB bootstrapper
+
+A bootstrapper already installed on the USB does **not** gain self-update
+capability just because a newer release exists. The automatic updater was
+introduced in **v0.2.22**. Therefore, an older USB bootstrapper (for example,
+v0.2.20 or v0.2.21) needs this one-time manual replacement.
+
+You do not need to rewrite the installer ISO or recreate/format the
+`BOOTSTRAP` partition. Keep the existing USB layout and mount its
+`BOOTSTRAP` ExFAT volume.
+
+1. Set `BOOTSTRAP_MOUNT` to the already-mounted volume:
+
+   macOS:
+
+   ```sh
+   export BOOTSTRAP_MOUNT="/Volumes/BOOTSTRAP"
+   ```
+
+   Linux (use the actual mount point if yours differs):
+
+   ```sh
+   export BOOTSTRAP_MOUNT="/mnt/BOOTSTRAP"
+   ```
+
+2. Download the latest stable Linux AMD64 release and its checksum into a
+   temporary directory:
+
+   ```sh
+   TMP_DIR=$(mktemp -d)
+   RELEASE_BASE="https://github.com/withoutboat/nixos-bootstrapper/releases/latest/download"
+   ARCHIVE="nixos-bootstrapper-linux-amd64.tar.gz"
+
+   curl -fL "${RELEASE_BASE}/${ARCHIVE}" -o "${TMP_DIR}/${ARCHIVE}"
+   curl -fL "${RELEASE_BASE}/${ARCHIVE}.sha256" -o "${TMP_DIR}/${ARCHIVE}.sha256"
+   ```
+
+3. Verify the downloaded archive before extracting it.
+
+   macOS:
+
+   ```sh
+   (cd "${TMP_DIR}" && shasum -a 256 -c "${ARCHIVE}.sha256")
+   ```
+
+   Linux:
+
+   ```sh
+   (cd "${TMP_DIR}" && sha256sum -c "${ARCHIVE}.sha256")
+   ```
+
+   **Do not install the binary if checksum verification fails.**
+
+4. Extract the binary and replace the existing file on the USB. The temporary
+   file is created on the same ExFAT volume so the final rename replaces the
+   old executable without leaving a partially copied binary:
+
+   ```sh
+   tar -xzf "${TMP_DIR}/${ARCHIVE}" -C "${TMP_DIR}" nixos-bootstrapper
+   sudo install -m 0755 "${TMP_DIR}/nixos-bootstrapper" \
+     "${BOOTSTRAP_MOUNT}/bootstrapper/nixos-bootstrapper.new"
+   sudo mv -f "${BOOTSTRAP_MOUNT}/bootstrapper/nixos-bootstrapper.new" \
+     "${BOOTSTRAP_MOUNT}/bootstrapper/nixos-bootstrapper"
+   sync
+   ```
+
+5. Confirm that the new executable is present:
+
+   ```sh
+   ls -l "${BOOTSTRAP_MOUNT}/bootstrapper/nixos-bootstrapper"
+   ```
+
+   Eject/unmount the USB safely before removing it. On the next boot, the
+   bootstrapper checks GitHub for the latest stable release before showing the
+   installer. If a newer release is available, it verifies the release
+   checksum, updates the executable on the writable `BOOTSTRAP` volume, and
+   restarts itself.
+
+After this one-time migration, routine bootstrapper updates happen at startup;
+you no longer need to manually replace the USB executable for each release.
+There is no need to rewrite the ISO for bootstrapper updates.
 
 ## Important
 
