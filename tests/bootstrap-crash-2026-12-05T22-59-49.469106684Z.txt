@@ -1,0 +1,379 @@
+NixOS Bootstrapper crash log
+Build: version 37 (Wi-Fi-gated self-update)
+Started: 2026-12-05T22:58:07Z
+
+[EFI] Detected 1 EFI System Partition(s).
+💾 Target disk set: /dev/nvme0n1. Awaiting EFI selection...
+💿 EFI Choice: Will create new EFI partition on target disk.
+👤 Username registered: withoutboat. Awaiting crypto authority validation...
+🔐 Reusing Wi-Fi credentials from the previous hot-reload session.
+[UPDATE] Checking for a newer bootstrapper release after Wi-Fi setup.
+[UPDATE] Bootstrapper is up to date (v0.2.25).
+⏱ Cloned nix-core in 3.317s
+📌 Cloned nix-core at ed95ba895d0532cea900b5a04b3865a74922426e
+⏱ Cloned nix-home in 1.498s
+📌 Cloned nix-home at 86452806ea0980215bd47824c5f5a65e14f81131
+⏱ Cloned nix-neovim in 1.432s
+📌 Cloned nix-neovim at a70d820eba79db87ec065bb399cf6c9aabf7f1b5
+⏱ Cloned nix-hyprland in 1.326s
+📌 Cloned nix-hyprland at 52ab76e4e32bc5caabee6430d35d7ed8c5c3b40a
+⏱ Step 0 (Prepare workspace and clone repositories) finished in 12.899s
+📦 Loaded 2 host profiles from nix-core/hosts.
+🎯 Profile target set: lp-lecoo. Starting disk installation...
+⏱ Step 1 (Validate YubiKey and extract serial) finished in 802ms
+⏱ Step 2 (Generate transient age key) finished in 84ms
+⏱ Step 3 (Generate runtime hardware configuration) finished in 494ms
+⏱ Step 4 (Commit deployment configuration) finished in 43ms
+⏱ Step 5 (Provision YubiKey challenge-response) finished in 670ms
+🔐 Enrolling YubiKey FIDO2 credential into LUKS2 metadata; PIN and physical presence are required.
+⏱ Step 6 (Partition and mount target disk) finished in 14.999s
+✅ LUKS2 metadata contains a systemd-fido2 token; PIN and user-presence requirements were requested.
+✅ YubiKey FIDO2 credential enrolled and verified in LUKS2 metadata.
+⏱ Persisted Nix workspace copy in 28ms
+⏱ Changed workspace ownership in 7ms
+📌 Persisted Nix workspace: /mnt/home/withoutboat/nix (nix-core deployment commit 6fa77289f87b23f0e93636cfc227fc76d9829a5c)
+🚀 nixos-install started; the system closure will be built by the installer.
+⏱ Step 7 (Install NixOS and persist workspace) finished in 56ms
+warning: input 'nix-home/stylix' has an override for a non-existent input 'home-manager'
+warning: not writing modified lock file of flake 'git+file:///root/nix/nix-core?shallow=1':
+• Removed input 'home-manager'
+• Removed input 'home-manager/nixpkgs'
+• Updated input 'nix-home':
+'github:withoutboat/nix-home/9c993698d192993b3b5dab2fccaac7484b0b054e?narHash=sha256-dEk2RC472synl1mRTyIyapScT%2BfAH1H98W%2BLeP9eDqM%3D' (2026-09-06)
+→ 'path:/root/nix/nix-home?lastModified=1796511511&narHash=sha256-3EFEZMyzD9ubuP/5/LGS/pCa7eT1fYBe5njz7g8aMqo%3D' (2026-12-05)
+• Updated input 'nix-home/home-manager':
+follows 'home-manager'
+→ 'github:nix-community/home-manager/a2dbe7c2c9333e8234ae8114c7f731784201d108?narHash=sha256-2wRuvf9UDw1SYWtBcxNmxLeAtNU1i/hc1c0AKQHdvlM%3D' (2026-09-09)
+• Added input 'nix-home/home-manager/nixpkgs':
+follows 'nix-home/nixpkgs'
+• Added input 'nix-home/nix-bin':
+'github:withoutboat/nix-bin/f31c013f4d6a98d4c688b136e8ab652da5d927b7?narHash=sha256-qkL7gnn3n6d29fDH/Q0ptgOCAcQ1kVpp4lt2bGFlITo%3D' (2026-09-14)
+• Added input 'nix-home/nix-bin/nixpkgs':
+follows 'nix-home/nixpkgs'
+• Updated input 'nix-home/nix-hyprland':
+'github:withoutboat/nix-hyprland/0d099a7ac033b2dbd9302a9bea8376ff4b13657b?narHash=sha256-QOfRejv82WtQj7UbGypMdL%2Bkac2ZIFL2qPuVfNGA4Cg%3D' (2026-09-06)
+→ 'path:/root/nix/nix-hyprland?lastModified=1796511514&narHash=sha256-tlSj0J2ulJwFZKP6TDHQlsW%2BE33axOJ/d0kkQZ7GJp8%3D' (2026-12-05)
+• Updated input 'nix-home/nix-hyprland/hyprland':
+'github:hyprwm/Hyprland/34eb03bd8da01024596c367fba66485a8c9b8ca7?narHash=sha256-lRRgvJwnXupqt7DVUJJ4E1sUgubTs4BxO6iDXdn4irE%3D' (2026-09-06)
+→ 'github:hyprwm/Hyprland/a6a518a1a789a7e6fcc6fecaa76bb57420f7f329?narHash=sha256-YL8LZ5XmlcQRuaw4NlH6L5tKtBqumfw12qTyBjMJWaY%3D' (2026-12-04)
+• Updated input 'nix-home/nix-hyprland/hyprland/aquamarine':
+'github:hyprwm/aquamarine/36b66db4ddd708ad19f5db850af6a478d8a19b2a?narHash=sha256-I8i97p9WBQaZQyyBaHFMt8e01VfgfFZSaO%2BvAUd0u0A%3D' (2026-09-03)
+→ 'github:hyprwm/aquamarine/1bd2a6081e23831529ce2690611fa58932d4945e?narHash=sha256-q6zdVABCq2DuCOQSVumhCT%2BNeIWAjfk0tvcsb6TPHw0%3D' (2026-12-03)
+• Updated input 'nix-home/nix-hyprland/hyprland/hyprcursor':
+'github:hyprwm/hyprcursor/e4ed7c08123df5af460a0a70961380cbfb872f76?narHash=sha256-2alOMkLjXANh7unkZnYnCF2K2rApZaOLMoQ3o%2BVX2CY%3D' (2026-08-11)
+→ 'github:hyprwm/hyprcursor/fa65a384a972f12b6e6180e4a6bf15056dcca8ea?narHash=sha256-37Dfud0TJtregKTixMx3POBbTrEw/YIDUhDPfmOn098%3D' (2026-12-03)
+• Updated input 'nix-home/nix-hyprland/hyprland/hyprgraphics':
+'github:hyprwm/hyprgraphics/7c895c44e3ca6d28ed68ddd80ec02b02b925e7fc?narHash=sha256-k58p4wbzIXWyRWrW84pP8tD%2BiaZSSYiiM%2Bfr0Auk4oU%3D' (2026-08-11)
+→ 'github:hyprwm/hyprgraphics/0865e9a88f1c257e1e8db22f65e9d6e22be9ccbf?narHash=sha256-42UecPu50tSaYzUnNy38ENJzkbujAK3GTbSHvY1hfP8%3D' (2026-12-03)
+• Updated input 'nix-home/nix-hyprland/hyprland/hyprland-guiutils':
+'github:hyprwm/hyprland-guiutils/4c30cf3097ea963c0e250749ee0c59f8b08816d6?narHash=sha256-7sHwM86KILQyHDHDuE2SDBlQ2jvZ0EW3hY7sW009/cg%3D' (2026-08-11)
+→ 'github:hyprwm/hyprland-guiutils/a22418b1adc73214421e0753e63620b4cf3e9fb5?narHash=sha256-Z5FFi7SanrREGADOvoVKcEMZrtsjOMTzqqzrTb6sonM%3D' (2026-12-03)
+• Updated input 'nix-home/nix-hyprland/hyprland/hyprland-guiutils/hyprtoolkit':
+'github:hyprwm/hyprtoolkit/af515b69dfbe366dc7873aa1475cb2f4db3ebad7?narHash=sha256-DitTu625BhEYpZjtjxtGpjrEJwPwW%2BX/%2BjJvhSZNSJM%3D' (2026-08-05)
+→ follows 'nix-home/nix-hyprland/hyprland/hyprtoolkit'
+• Removed input 'nix-home/nix-hyprland/hyprland/hyprland-guiutils/hyprtoolkit/aquamarine'
+• Removed input 'nix-home/nix-hyprland/hyprland/hyprland-guiutils/hyprtoolkit/hyprgraphics'
+• Removed input 'nix-home/nix-hyprland/hyprland/hyprland-guiutils/hyprtoolkit/hyprlang'
+• Removed input 'nix-home/nix-hyprland/hyprland/hyprland-guiutils/hyprtoolkit/hyprutils'
+• Removed input 'nix-home/nix-hyprland/hyprland/hyprland-guiutils/hyprtoolkit/hyprwayland-scanner'
+• Removed input 'nix-home/nix-hyprland/hyprland/hyprland-guiutils/hyprtoolkit/nixpkgs'
+• Removed input 'nix-home/nix-hyprland/hyprland/hyprland-guiutils/hyprtoolkit/systems'
+• Updated input 'nix-home/nix-hyprland/hyprland/hyprland-protocols':
+'github:hyprwm/hyprland-protocols/1cb6db5fd6bb8aee419f4457402fa18293ace917?narHash=sha256-/6G/MsPvtn7bc4Y32pserBT/Z4SUUdBd4XYJpOEKVR4%3D' (2026-03-02)
+→ 'github:hyprwm/hyprland-protocols/825b71324c8b1b49ef138d2e059e60c87bbe758c?narHash=sha256-zhuCfa76/z7UggwOLwM%2BauwzIt41qOQ8m6Gqfla3Ewg%3D' (2026-11-26)
+• Updated input 'nix-home/nix-hyprland/hyprland/hyprlang':
+'github:hyprwm/hyprlang/9508458be316a0d70d37ebed1ab725ccd10411ff?narHash=sha256-339AkTlpMYSIvFuG0rnR%2B8Yg4/AZKeJalshJavlnKfg%3D' (2026-08-11)
+→ 'github:hyprwm/hyprlang/bdcf31008e804c40a9bc93e011d5bfb78fe8a92b?narHash=sha256-7j5Zptv9MyxczTdXSWVlsBMwFEu8kyw9PEPSx5XlEJI%3D' (2026-12-03)
+• Added input 'nix-home/nix-hyprland/hyprland/hyprtoolkit':
+'github:hyprwm/hyprtoolkit/d603fd13d0540e64a3d8833fde499aed5e12f912?narHash=sha256-IyTzeMlL2npTl7ZnczVXyRH/4CXO%2BCwE5u7mkSQifxY%3D' (2026-12-03)
+• Added input 'nix-home/nix-hyprland/hyprland/hyprtoolkit/aquamarine':
+follows 'nix-home/nix-hyprland/hyprland/aquamarine'
+• Added input 'nix-home/nix-hyprland/hyprland/hyprtoolkit/hyprgraphics':
+follows 'nix-home/nix-hyprland/hyprland/hyprgraphics'
+• Added input 'nix-home/nix-hyprland/hyprland/hyprtoolkit/hyprlang':
+follows 'nix-home/nix-hyprland/hyprland/hyprlang'
+• Added input 'nix-home/nix-hyprland/hyprland/hyprtoolkit/hyprutils':
+follows 'nix-home/nix-hyprland/hyprland/hyprutils'
+• Added input 'nix-home/nix-hyprland/hyprland/hyprtoolkit/hyprwayland-scanner':
+follows 'nix-home/nix-hyprland/hyprland/hyprwayland-scanner'
+• Added input 'nix-home/nix-hyprland/hyprland/hyprtoolkit/nixpkgs':
+follows 'nix-home/nix-hyprland/hyprland/nixpkgs'
+• Added input 'nix-home/nix-hyprland/hyprland/hyprtoolkit/systems':
+follows 'nix-home/nix-hyprland/hyprland/systems'
+• Updated input 'nix-home/nix-hyprland/hyprland/hyprutils':
+'github:hyprwm/hyprutils/6cf50415e06dc6bd9f1252f1b745eac6b4a1cc39?narHash=sha256-QTwMqLLONRhv9iz6CVeuX6BqQNQCIqI8hL/cPYlR/24%3D' (2026-08-16)
+→ 'github:hyprwm/hyprutils/26054af5aaf26151eb949fde939303d88241195c?narHash=sha256-QKHmfoOXW63gzGY2a3nNQxFgcBhyJYzQ9emFWILqc8w%3D' (2026-12-03)
+• Updated input 'nix-home/nix-hyprland/hyprland/hyprwayland-scanner':
+'github:hyprwm/hyprwayland-scanner/62e62c1ca23da17612c6890d4ad2064f575643db?narHash=sha256-QM8Qe4/L8lpdVN4bgwahmi%2Bjyyc4fisseDMe4afcDxA%3D' (2026-08-11)
+→ 'github:hyprwm/hyprwayland-scanner/8878ccd08042c994c55bf9dcf07ad1bf89c44530?narHash=sha256-7WVxknDay9mBai2juI9CNTy4php2H7AICiX/2/ISiOg%3D' (2026-12-03)
+• Updated input 'nix-home/nix-hyprland/hyprland/hyprwire':
+'github:hyprwm/hyprwire/4ce7cd6b6128c1ac41caf23c58a30a26b327f9dd?narHash=sha256-ZQsZ2WvBdkboCIyh8LStDPdAIARmxzn0XMNxxoOhjPE%3D' (2026-08-11)
+→ 'github:hyprwm/hyprwire/b608f00efc11db31874a666e01b01ec176a025db?narHash=sha256-Xltk%2BIuqetB/D5Ng9qxEFELjQCpgNgtKumH%2Bbr0NVmI%3D' (2026-12-03)
+• Updated input 'nix-home/nix-hyprland/hyprland/nixpkgs':
+'github:NixOS/nixpkgs/0968519e14f7aa7d3e9b389682bd74d2b51c8ce8?narHash=sha256-lhEhY8X5EgkQ/eg6IFz4cc8jRuSYSvnxx1al7d1dvZ0%3D' (2026-09-03)
+→ follows 'nix-home/nix-hyprland/nixpkgs'
+• Updated input 'nix-home/nix-hyprland/hyprland/pre-commit-hooks':
+'github:cachix/git-hooks.nix/27555e2624241fb116b49095df4caaee85a25691?narHash=sha256-nt%2BlUqYVpc9Y6JeMd2WmXzCDojasdadKo0mWcluvY2Y%3D' (2026-09-01)
+→ 'github:cachix/git-hooks.nix/26f3f17f0d64137a569aa30ad953a59ab6662be2?narHash=sha256-ddfB/7u6gJk6VjxNOZit/MZssPhnFzC8BI5lfp6TuIk%3D' (2026-11-27)
+• Updated input 'nix-home/nix-hyprland/hyprland/xdph':
+'github:hyprwm/xdg-desktop-portal-hyprland/ba31964ee42b56bcb0d3b78a64ead5d8a1c3c6f6?narHash=sha256-TBqronrrc/F2Ry/E37d/1TLldDLJDFNSwvJjgk%2BcXzU%3D' (2026-08-29)
+→ 'github:hyprwm/xdg-desktop-portal-hyprland/ab25d91b0666f5cb45409b64a4d1e3b4fdd52262?narHash=sha256-QmPfukqqW/RV8dWbgIqyDFbmESc%2BIfwoWj99Lm9zqVU%3D' (2026-12-03)
+• Added input 'nix-home/nix-hyprland/hyprland/xdph/aquamarine':
+follows 'nix-home/nix-hyprland/hyprland/aquamarine'
+• Added input 'nix-home/nix-hyprland/hyprland/xdph/hyprgraphics':
+follows 'nix-home/nix-hyprland/hyprland/hyprgraphics'
+• Added input 'nix-home/nix-hyprland/hyprland/xdph/hyprtoolkit':
+follows 'nix-home/nix-hyprland/hyprland/hyprtoolkit'
+• Updated input 'nix-home/nix-hyprland/nixpkgs':
+'github:nixos/nixpkgs/c043004d1c6985732bcc1cbc5a9c9aecbbb4e0f0?narHash=sha256-7QYjT2vHLuX9Z1pdxHXDKCbh1CR3D/2rywB9Tx0MPRg%3D' (2026-09-05)
+→ follows 'nix-home/nixpkgs'
+• Updated input 'nix-home/nix-neovim':
+'github:withoutboat/nix-neovim/0b46dde105a015034b57236559c235efe6ab876c?narHash=sha256-O3qa/8r3kWkhNwYgBOPEUxW4PVLDKdvzosgjnjLZh4k%3D' (2026-09-06)
+→ 'path:/root/nix/nix-neovim?lastModified=1796511513&narHash=sha256-N8sV81BI7kQt4nClt6rp9WXZbZdQzUvmQKaRWrVL8DI%3D' (2026-12-05)
+• Updated input 'nix-home/nix-neovim/nixvim':
+'github:nix-community/nixvim/41844750e55f17b1385d5b09ca7ade5f11f49506?narHash=sha256-59BAfH0txPAZrPBF4QJqwvUWppD%2BICrcjA1LZAmPnrQ%3D' (2026-08-31)
+→ 'github:nix-community/nixvim/afcfb8c1dc075881bbaa6fa5745aebbdb179f8b8?narHash=sha256-ezmg5oQSZWYdmomx6K1J%2B/6w7dRc7bquDMggc8eAE28%3D' (2026-09-14)
+• Updated input 'nix-home/nix-neovim/nixvim/flake-parts':
+'github:hercules-ci/flake-parts/9d0d87172c374f89da73c1cfe6d81ae62feac1f1?narHash=sha256-onL0VLf9vPllmT0H/OlURIU5r5t5WIEl7t4tVNKT0Nw%3D' (2026-08-24)
+→ 'github:hercules-ci/flake-parts/31729ca8cbdb4fa927b34e5f4353e6a83f39e993?narHash=sha256-glZLQlzIn1fXH6PazR2iUmTo7kzzyYSshrWhLS9TqCU%3D' (2026-09-03)
+• Added input 'nix-home/nur':
+follows 'nur'
+• Added input 'nix-home/sops-nix':
+follows 'sops-nix'
+• Added input 'nix-home/stylix':
+'github:danth/stylix/5e3809851f486e7fc7e84b40f174c74b60ecc784?narHash=sha256-DkkJSBOXWV/mja5Vy8az5g1KpZlsbUwlmH0BsQhowaQ%3D' (2026-08-26)
+• Added input 'nix-home/stylix/base16':
+'github:SenchoPens/base16.nix/75ed5e5e3fce37df22e49125181fa37899c3ccd6?narHash=sha256-qcMhnL7aGAuFuutH4rq9fvAhCpJWVHLcHVZLtPctPlo%3D' (2025-08-21)
+• Added input 'nix-home/stylix/base16/fromYaml':
+'github:SenchoPens/fromYaml/106af9e2f715e2d828df706c386a685698f3223b?narHash=sha256-lq95WydhbUTWig/JpqiB7oViTcHFP8Lv41IGtayokA8%3D' (2024-11-18)
+• Added input 'nix-home/stylix/base16-fish':
+'github:tomyun/base16-fish/86cbea4dca62e08fb7fd83a70e96472f92574782?narHash=sha256-XCUQLoLfBJ8saWms2HCIj4NEN%2BxNsWBlU1NrEPcQG4s%3D' (2025-12-15)
+• Added input 'nix-home/stylix/base16-helix':
+'github:tinted-theming/base16-helix/4d508123037e7851ad36ebf7d9c48b0e9e1eb581?narHash=sha256-E3OAK27smtATTmX45uoTSRsVD%2BY%2BZiVVfgM/tjpbtYg%3D' (2026-04-21)
+• Added input 'nix-home/stylix/base16-vim':
+'github:tinted-theming/base16-vim/577fe8125d74ff456cf942c733a85d769afe58b7?narHash=sha256-e0bpPySdJf0F68Ndanwm%2BKWHgQiZ0s7liLhvJSWDNsA%3D' (2024-11-28)
+• Added input 'nix-home/stylix/firefox-gnome-theme':
+'github:rafaelmardojai/firefox-gnome-theme/5602ed62d638142c1ab31dccd01dfbfb28841225?narHash=sha256-ptl5aRlCv9/uRSv2u8Hq8UFVFeZ6Q/bT049bpqNgc3w%3D' (2026-07-09)
+• Added input 'nix-home/stylix/flake-parts':
+'github:hercules-ci/flake-parts/17c9d6cdfc60c64f4ee8d306f9bc0b4ccb51481e?narHash=sha256-vp6Y/Grm98ESt6ceOkWiHWyZRDV3J1RID4w%2B6NWK9yA%3D' (2026-07-01)
+• Added input 'nix-home/stylix/flake-parts/nixpkgs-lib':
+follows 'nix-home/stylix/nixpkgs'
+• Added input 'nix-home/stylix/gnome-shell':
+'gitlab:GNOME/gnome-shell/e0fdc4c13250e9a9b8ea9594c83925274f4a5dca?host=gitlab.gnome.org&narHash=sha256-RJFlFW8GiMei6oqUGrMkGEvVqOH8U7Q8abc1yK4VKD8%3D' (2026-04-14)
+• Added input 'nix-home/stylix/nixpkgs':
+follows 'nix-home/nixpkgs'
+• Added input 'nix-home/stylix/nur':
+'github:nix-community/NUR/a9f987b57594e845e3e5cdd423b9a70846d70308?narHash=sha256-DCwBZmGsySF7oKGTRgEv2HvpxVXkHT%2B38VhTM76k0B4%3D' (2026-08-01)
+• Added input 'nix-home/stylix/nur/flake-parts':
+follows 'nix-home/stylix/flake-parts'
+• Added input 'nix-home/stylix/nur/nixpkgs':
+follows 'nix-home/stylix/nixpkgs'
+• Added input 'nix-home/stylix/systems':
+'github:nix-systems/default/c29398b59d2048c4ab79345812849c9bd15e9150?narHash=sha256-brhZ8DmuGtzkCYHJg4HEd602amKm89Y9ytsFZ5uWD1w%3D' (2026-03-25)
+• Added input 'nix-home/stylix/tinted-kitty':
+'github:tinted-theming/tinted-kitty/de6f888497f2c6b2279361bfc790f164bfd0f3fa?narHash=sha256-4KtB%2BFiUzIeK/4aHCKce3V9HwRvYaxX%2BF1edUrfgzb8%3D' (2025-01-01)
+• Added input 'nix-home/stylix/tinted-schemes':
+'github:tinted-theming/schemes/9bd28ed313560db3c5b605c63bc4e309e78e3fc8?narHash=sha256-fNdfCTeCXU3tZG3TMincd%2Bu68qBHQgCr2Ljr/M1mWP0%3D' (2026-07-27)
+• Added input 'nix-home/stylix/tinted-tmux':
+'github:tinted-theming/tinted-tmux/5d2c67f61ea7af36f16865ab6d541cdba41dc257?narHash=sha256-mZp9O2LjzdMzlqQF3l3fjqsuPBzXy%2B1qTfBEUGjTlpk%3D' (2026-07-26)
+• Added input 'nix-home/stylix/tinted-zed':
+'github:tinted-theming/base16-zed/16f5a8adf4a6b1310d0a61ab172de963e8f76a02?narHash=sha256-klZf8UviewRkxuu74Bhbq6tqy7oxebQC7UVRWbbtQxU%3D' (2026-07-26)
+copying channel...
+building the flake in git+file:///root/nix/nix-core?ref=refs/heads/main&rev=6fa77289f87b23f0e93636cfc227fc76d9829a5c&shallow=1...
+warning: input 'nix-home/stylix' has an override for a non-existent input 'home-manager'
+warning: not writing modified lock file of flake 'git+file:///root/nix/nix-core?ref=refs/heads/main&rev=6fa77289f87b23f0e93636cfc227fc76d9829a5c&shallow=1':
+• Removed input 'home-manager'
+• Removed input 'home-manager/nixpkgs'
+• Updated input 'nix-home':
+'github:withoutboat/nix-home/9c993698d192993b3b5dab2fccaac7484b0b054e?narHash=sha256-dEk2RC472synl1mRTyIyapScT%2BfAH1H98W%2BLeP9eDqM%3D' (2026-09-06)
+→ 'path:/root/nix/nix-home?lastModified=1796511511&narHash=sha256-3EFEZMyzD9ubuP/5/LGS/pCa7eT1fYBe5njz7g8aMqo%3D' (2026-12-05)
+• Updated input 'nix-home/home-manager':
+follows 'home-manager'
+→ 'github:nix-community/home-manager/a2dbe7c2c9333e8234ae8114c7f731784201d108?narHash=sha256-2wRuvf9UDw1SYWtBcxNmxLeAtNU1i/hc1c0AKQHdvlM%3D' (2026-09-09)
+• Added input 'nix-home/home-manager/nixpkgs':
+follows 'nix-home/nixpkgs'
+• Added input 'nix-home/nix-bin':
+'github:withoutboat/nix-bin/f31c013f4d6a98d4c688b136e8ab652da5d927b7?narHash=sha256-qkL7gnn3n6d29fDH/Q0ptgOCAcQ1kVpp4lt2bGFlITo%3D' (2026-09-14)
+• Added input 'nix-home/nix-bin/nixpkgs':
+follows 'nix-home/nixpkgs'
+• Updated input 'nix-home/nix-hyprland':
+'github:withoutboat/nix-hyprland/0d099a7ac033b2dbd9302a9bea8376ff4b13657b?narHash=sha256-QOfRejv82WtQj7UbGypMdL%2Bkac2ZIFL2qPuVfNGA4Cg%3D' (2026-09-06)
+→ 'path:/root/nix/nix-hyprland?lastModified=1796511514&narHash=sha256-tlSj0J2ulJwFZKP6TDHQlsW%2BE33axOJ/d0kkQZ7GJp8%3D' (2026-12-05)
+• Updated input 'nix-home/nix-hyprland/hyprland':
+'github:hyprwm/Hyprland/34eb03bd8da01024596c367fba66485a8c9b8ca7?narHash=sha256-lRRgvJwnXupqt7DVUJJ4E1sUgubTs4BxO6iDXdn4irE%3D' (2026-09-06)
+→ 'github:hyprwm/Hyprland/a6a518a1a789a7e6fcc6fecaa76bb57420f7f329?narHash=sha256-YL8LZ5XmlcQRuaw4NlH6L5tKtBqumfw12qTyBjMJWaY%3D' (2026-12-04)
+• Updated input 'nix-home/nix-hyprland/hyprland/aquamarine':
+'github:hyprwm/aquamarine/36b66db4ddd708ad19f5db850af6a478d8a19b2a?narHash=sha256-I8i97p9WBQaZQyyBaHFMt8e01VfgfFZSaO%2BvAUd0u0A%3D' (2026-09-03)
+→ 'github:hyprwm/aquamarine/1bd2a6081e23831529ce2690611fa58932d4945e?narHash=sha256-q6zdVABCq2DuCOQSVumhCT%2BNeIWAjfk0tvcsb6TPHw0%3D' (2026-12-03)
+• Updated input 'nix-home/nix-hyprland/hyprland/hyprcursor':
+'github:hyprwm/hyprcursor/e4ed7c08123df5af460a0a70961380cbfb872f76?narHash=sha256-2alOMkLjXANh7unkZnYnCF2K2rApZaOLMoQ3o%2BVX2CY%3D' (2026-08-11)
+→ 'github:hyprwm/hyprcursor/fa65a384a972f12b6e6180e4a6bf15056dcca8ea?narHash=sha256-37Dfud0TJtregKTixMx3POBbTrEw/YIDUhDPfmOn098%3D' (2026-12-03)
+• Updated input 'nix-home/nix-hyprland/hyprland/hyprgraphics':
+'github:hyprwm/hyprgraphics/7c895c44e3ca6d28ed68ddd80ec02b02b925e7fc?narHash=sha256-k58p4wbzIXWyRWrW84pP8tD%2BiaZSSYiiM%2Bfr0Auk4oU%3D' (2026-08-11)
+→ 'github:hyprwm/hyprgraphics/0865e9a88f1c257e1e8db22f65e9d6e22be9ccbf?narHash=sha256-42UecPu50tSaYzUnNy38ENJzkbujAK3GTbSHvY1hfP8%3D' (2026-12-03)
+• Updated input 'nix-home/nix-hyprland/hyprland/hyprland-guiutils':
+'github:hyprwm/hyprland-guiutils/4c30cf3097ea963c0e250749ee0c59f8b08816d6?narHash=sha256-7sHwM86KILQyHDHDuE2SDBlQ2jvZ0EW3hY7sW009/cg%3D' (2026-08-11)
+→ 'github:hyprwm/hyprland-guiutils/a22418b1adc73214421e0753e63620b4cf3e9fb5?narHash=sha256-Z5FFi7SanrREGADOvoVKcEMZrtsjOMTzqqzrTb6sonM%3D' (2026-12-03)
+• Updated input 'nix-home/nix-hyprland/hyprland/hyprland-guiutils/hyprtoolkit':
+'github:hyprwm/hyprtoolkit/af515b69dfbe366dc7873aa1475cb2f4db3ebad7?narHash=sha256-DitTu625BhEYpZjtjxtGpjrEJwPwW%2BX/%2BjJvhSZNSJM%3D' (2026-08-05)
+→ follows 'nix-home/nix-hyprland/hyprland/hyprtoolkit'
+• Removed input 'nix-home/nix-hyprland/hyprland/hyprland-guiutils/hyprtoolkit/aquamarine'
+• Removed input 'nix-home/nix-hyprland/hyprland/hyprland-guiutils/hyprtoolkit/hyprgraphics'
+• Removed input 'nix-home/nix-hyprland/hyprland/hyprland-guiutils/hyprtoolkit/hyprlang'
+• Removed input 'nix-home/nix-hyprland/hyprland/hyprland-guiutils/hyprtoolkit/hyprutils'
+• Removed input 'nix-home/nix-hyprland/hyprland/hyprland-guiutils/hyprtoolkit/hyprwayland-scanner'
+• Removed input 'nix-home/nix-hyprland/hyprland/hyprland-guiutils/hyprtoolkit/nixpkgs'
+• Removed input 'nix-home/nix-hyprland/hyprland/hyprland-guiutils/hyprtoolkit/systems'
+• Updated input 'nix-home/nix-hyprland/hyprland/hyprland-protocols':
+'github:hyprwm/hyprland-protocols/1cb6db5fd6bb8aee419f4457402fa18293ace917?narHash=sha256-/6G/MsPvtn7bc4Y32pserBT/Z4SUUdBd4XYJpOEKVR4%3D' (2026-03-02)
+→ 'github:hyprwm/hyprland-protocols/825b71324c8b1b49ef138d2e059e60c87bbe758c?narHash=sha256-zhuCfa76/z7UggwOLwM%2BauwzIt41qOQ8m6Gqfla3Ewg%3D' (2026-11-26)
+• Updated input 'nix-home/nix-hyprland/hyprland/hyprlang':
+'github:hyprwm/hyprlang/9508458be316a0d70d37ebed1ab725ccd10411ff?narHash=sha256-339AkTlpMYSIvFuG0rnR%2B8Yg4/AZKeJalshJavlnKfg%3D' (2026-08-11)
+→ 'github:hyprwm/hyprlang/bdcf31008e804c40a9bc93e011d5bfb78fe8a92b?narHash=sha256-7j5Zptv9MyxczTdXSWVlsBMwFEu8kyw9PEPSx5XlEJI%3D' (2026-12-03)
+• Added input 'nix-home/nix-hyprland/hyprland/hyprtoolkit':
+'github:hyprwm/hyprtoolkit/d603fd13d0540e64a3d8833fde499aed5e12f912?narHash=sha256-IyTzeMlL2npTl7ZnczVXyRH/4CXO%2BCwE5u7mkSQifxY%3D' (2026-12-03)
+• Added input 'nix-home/nix-hyprland/hyprland/hyprtoolkit/aquamarine':
+follows 'nix-home/nix-hyprland/hyprland/aquamarine'
+• Added input 'nix-home/nix-hyprland/hyprland/hyprtoolkit/hyprgraphics':
+follows 'nix-home/nix-hyprland/hyprland/hyprgraphics'
+• Added input 'nix-home/nix-hyprland/hyprland/hyprtoolkit/hyprlang':
+follows 'nix-home/nix-hyprland/hyprland/hyprlang'
+• Added input 'nix-home/nix-hyprland/hyprland/hyprtoolkit/hyprutils':
+follows 'nix-home/nix-hyprland/hyprland/hyprutils'
+• Added input 'nix-home/nix-hyprland/hyprland/hyprtoolkit/hyprwayland-scanner':
+follows 'nix-home/nix-hyprland/hyprland/hyprwayland-scanner'
+• Added input 'nix-home/nix-hyprland/hyprland/hyprtoolkit/nixpkgs':
+follows 'nix-home/nix-hyprland/hyprland/nixpkgs'
+• Added input 'nix-home/nix-hyprland/hyprland/hyprtoolkit/systems':
+follows 'nix-home/nix-hyprland/hyprland/systems'
+• Updated input 'nix-home/nix-hyprland/hyprland/hyprutils':
+'github:hyprwm/hyprutils/6cf50415e06dc6bd9f1252f1b745eac6b4a1cc39?narHash=sha256-QTwMqLLONRhv9iz6CVeuX6BqQNQCIqI8hL/cPYlR/24%3D' (2026-08-16)
+→ 'github:hyprwm/hyprutils/26054af5aaf26151eb949fde939303d88241195c?narHash=sha256-QKHmfoOXW63gzGY2a3nNQxFgcBhyJYzQ9emFWILqc8w%3D' (2026-12-03)
+• Updated input 'nix-home/nix-hyprland/hyprland/hyprwayland-scanner':
+'github:hyprwm/hyprwayland-scanner/62e62c1ca23da17612c6890d4ad2064f575643db?narHash=sha256-QM8Qe4/L8lpdVN4bgwahmi%2Bjyyc4fisseDMe4afcDxA%3D' (2026-08-11)
+→ 'github:hyprwm/hyprwayland-scanner/8878ccd08042c994c55bf9dcf07ad1bf89c44530?narHash=sha256-7WVxknDay9mBai2juI9CNTy4php2H7AICiX/2/ISiOg%3D' (2026-12-03)
+• Updated input 'nix-home/nix-hyprland/hyprland/hyprwire':
+'github:hyprwm/hyprwire/4ce7cd6b6128c1ac41caf23c58a30a26b327f9dd?narHash=sha256-ZQsZ2WvBdkboCIyh8LStDPdAIARmxzn0XMNxxoOhjPE%3D' (2026-08-11)
+→ 'github:hyprwm/hyprwire/b608f00efc11db31874a666e01b01ec176a025db?narHash=sha256-Xltk%2BIuqetB/D5Ng9qxEFELjQCpgNgtKumH%2Bbr0NVmI%3D' (2026-12-03)
+• Updated input 'nix-home/nix-hyprland/hyprland/nixpkgs':
+'github:NixOS/nixpkgs/0968519e14f7aa7d3e9b389682bd74d2b51c8ce8?narHash=sha256-lhEhY8X5EgkQ/eg6IFz4cc8jRuSYSvnxx1al7d1dvZ0%3D' (2026-09-03)
+→ follows 'nix-home/nix-hyprland/nixpkgs'
+• Updated input 'nix-home/nix-hyprland/hyprland/pre-commit-hooks':
+'github:cachix/git-hooks.nix/27555e2624241fb116b49095df4caaee85a25691?narHash=sha256-nt%2BlUqYVpc9Y6JeMd2WmXzCDojasdadKo0mWcluvY2Y%3D' (2026-09-01)
+→ 'github:cachix/git-hooks.nix/26f3f17f0d64137a569aa30ad953a59ab6662be2?narHash=sha256-ddfB/7u6gJk6VjxNOZit/MZssPhnFzC8BI5lfp6TuIk%3D' (2026-11-27)
+• Updated input 'nix-home/nix-hyprland/hyprland/xdph':
+'github:hyprwm/xdg-desktop-portal-hyprland/ba31964ee42b56bcb0d3b78a64ead5d8a1c3c6f6?narHash=sha256-TBqronrrc/F2Ry/E37d/1TLldDLJDFNSwvJjgk%2BcXzU%3D' (2026-08-29)
+→ 'github:hyprwm/xdg-desktop-portal-hyprland/ab25d91b0666f5cb45409b64a4d1e3b4fdd52262?narHash=sha256-QmPfukqqW/RV8dWbgIqyDFbmESc%2BIfwoWj99Lm9zqVU%3D' (2026-12-03)
+• Added input 'nix-home/nix-hyprland/hyprland/xdph/aquamarine':
+follows 'nix-home/nix-hyprland/hyprland/aquamarine'
+• Added input 'nix-home/nix-hyprland/hyprland/xdph/hyprgraphics':
+follows 'nix-home/nix-hyprland/hyprland/hyprgraphics'
+• Added input 'nix-home/nix-hyprland/hyprland/xdph/hyprtoolkit':
+follows 'nix-home/nix-hyprland/hyprland/hyprtoolkit'
+• Updated input 'nix-home/nix-hyprland/nixpkgs':
+'github:nixos/nixpkgs/c043004d1c6985732bcc1cbc5a9c9aecbbb4e0f0?narHash=sha256-7QYjT2vHLuX9Z1pdxHXDKCbh1CR3D/2rywB9Tx0MPRg%3D' (2026-09-05)
+→ follows 'nix-home/nixpkgs'
+• Updated input 'nix-home/nix-neovim':
+'github:withoutboat/nix-neovim/0b46dde105a015034b57236559c235efe6ab876c?narHash=sha256-O3qa/8r3kWkhNwYgBOPEUxW4PVLDKdvzosgjnjLZh4k%3D' (2026-09-06)
+→ 'path:/root/nix/nix-neovim?lastModified=1796511513&narHash=sha256-N8sV81BI7kQt4nClt6rp9WXZbZdQzUvmQKaRWrVL8DI%3D' (2026-12-05)
+• Updated input 'nix-home/nix-neovim/nixvim':
+'github:nix-community/nixvim/41844750e55f17b1385d5b09ca7ade5f11f49506?narHash=sha256-59BAfH0txPAZrPBF4QJqwvUWppD%2BICrcjA1LZAmPnrQ%3D' (2026-08-31)
+→ 'github:nix-community/nixvim/afcfb8c1dc075881bbaa6fa5745aebbdb179f8b8?narHash=sha256-ezmg5oQSZWYdmomx6K1J%2B/6w7dRc7bquDMggc8eAE28%3D' (2026-09-14)
+• Updated input 'nix-home/nix-neovim/nixvim/flake-parts':
+'github:hercules-ci/flake-parts/9d0d87172c374f89da73c1cfe6d81ae62feac1f1?narHash=sha256-onL0VLf9vPllmT0H/OlURIU5r5t5WIEl7t4tVNKT0Nw%3D' (2026-08-24)
+→ 'github:hercules-ci/flake-parts/31729ca8cbdb4fa927b34e5f4353e6a83f39e993?narHash=sha256-glZLQlzIn1fXH6PazR2iUmTo7kzzyYSshrWhLS9TqCU%3D' (2026-09-03)
+• Added input 'nix-home/nur':
+follows 'nur'
+• Added input 'nix-home/sops-nix':
+follows 'sops-nix'
+• Added input 'nix-home/stylix':
+'github:danth/stylix/5e3809851f486e7fc7e84b40f174c74b60ecc784?narHash=sha256-DkkJSBOXWV/mja5Vy8az5g1KpZlsbUwlmH0BsQhowaQ%3D' (2026-08-26)
+• Added input 'nix-home/stylix/base16':
+'github:SenchoPens/base16.nix/75ed5e5e3fce37df22e49125181fa37899c3ccd6?narHash=sha256-qcMhnL7aGAuFuutH4rq9fvAhCpJWVHLcHVZLtPctPlo%3D' (2025-08-21)
+• Added input 'nix-home/stylix/base16/fromYaml':
+'github:SenchoPens/fromYaml/106af9e2f715e2d828df706c386a685698f3223b?narHash=sha256-lq95WydhbUTWig/JpqiB7oViTcHFP8Lv41IGtayokA8%3D' (2024-11-18)
+• Added input 'nix-home/stylix/base16-fish':
+'github:tomyun/base16-fish/86cbea4dca62e08fb7fd83a70e96472f92574782?narHash=sha256-XCUQLoLfBJ8saWms2HCIj4NEN%2BxNsWBlU1NrEPcQG4s%3D' (2025-12-15)
+• Added input 'nix-home/stylix/base16-helix':
+'github:tinted-theming/base16-helix/4d508123037e7851ad36ebf7d9c48b0e9e1eb581?narHash=sha256-E3OAK27smtATTmX45uoTSRsVD%2BY%2BZiVVfgM/tjpbtYg%3D' (2026-04-21)
+• Added input 'nix-home/stylix/base16-vim':
+'github:tinted-theming/base16-vim/577fe8125d74ff456cf942c733a85d769afe58b7?narHash=sha256-e0bpPySdJf0F68Ndanwm%2BKWHgQiZ0s7liLhvJSWDNsA%3D' (2024-11-28)
+• Added input 'nix-home/stylix/firefox-gnome-theme':
+'github:rafaelmardojai/firefox-gnome-theme/5602ed62d638142c1ab31dccd01dfbfb28841225?narHash=sha256-ptl5aRlCv9/uRSv2u8Hq8UFVFeZ6Q/bT049bpqNgc3w%3D' (2026-07-09)
+• Added input 'nix-home/stylix/flake-parts':
+'github:hercules-ci/flake-parts/17c9d6cdfc60c64f4ee8d306f9bc0b4ccb51481e?narHash=sha256-vp6Y/Grm98ESt6ceOkWiHWyZRDV3J1RID4w%2B6NWK9yA%3D' (2026-07-01)
+• Added input 'nix-home/stylix/flake-parts/nixpkgs-lib':
+follows 'nix-home/stylix/nixpkgs'
+• Added input 'nix-home/stylix/gnome-shell':
+'gitlab:GNOME/gnome-shell/e0fdc4c13250e9a9b8ea9594c83925274f4a5dca?host=gitlab.gnome.org&narHash=sha256-RJFlFW8GiMei6oqUGrMkGEvVqOH8U7Q8abc1yK4VKD8%3D' (2026-04-14)
+• Added input 'nix-home/stylix/nixpkgs':
+follows 'nix-home/nixpkgs'
+• Added input 'nix-home/stylix/nur':
+'github:nix-community/NUR/a9f987b57594e845e3e5cdd423b9a70846d70308?narHash=sha256-DCwBZmGsySF7oKGTRgEv2HvpxVXkHT%2B38VhTM76k0B4%3D' (2026-08-01)
+• Added input 'nix-home/stylix/nur/flake-parts':
+follows 'nix-home/stylix/flake-parts'
+• Added input 'nix-home/stylix/nur/nixpkgs':
+follows 'nix-home/stylix/nixpkgs'
+• Added input 'nix-home/stylix/systems':
+'github:nix-systems/default/c29398b59d2048c4ab79345812849c9bd15e9150?narHash=sha256-brhZ8DmuGtzkCYHJg4HEd602amKm89Y9ytsFZ5uWD1w%3D' (2026-03-25)
+• Added input 'nix-home/stylix/tinted-kitty':
+'github:tinted-theming/tinted-kitty/de6f888497f2c6b2279361bfc790f164bfd0f3fa?narHash=sha256-4KtB%2BFiUzIeK/4aHCKce3V9HwRvYaxX%2BF1edUrfgzb8%3D' (2025-01-01)
+• Added input 'nix-home/stylix/tinted-schemes':
+'github:tinted-theming/schemes/9bd28ed313560db3c5b605c63bc4e309e78e3fc8?narHash=sha256-fNdfCTeCXU3tZG3TMincd%2Bu68qBHQgCr2Ljr/M1mWP0%3D' (2026-07-27)
+• Added input 'nix-home/stylix/tinted-tmux':
+'github:tinted-theming/tinted-tmux/5d2c67f61ea7af36f16865ab6d541cdba41dc257?narHash=sha256-mZp9O2LjzdMzlqQF3l3fjqsuPBzXy%2B1qTfBEUGjTlpk%3D' (2026-07-26)
+• Added input 'nix-home/stylix/tinted-zed':
+'github:tinted-theming/base16-zed/16f5a8adf4a6b1310d0a61ab172de963e8f76a02?narHash=sha256-klZf8UviewRkxuu74Bhbq6tqy7oxebQC7UVRWbbtQxU%3D' (2026-07-26)
+copying path '/nix/store/igrbwnqkyn9z88d3kvwhgfrwh6firl0w-source' from 'https://cache.nixos.org'...
+copying path '/nix/store/87acc3w303j54scj52mnaghwbf0mharj-base16-schemes-0-unstable-2026-01-15' from 'https://cache.nixos.org'...
+evaluation warning: stdenv.isLinux is deprecated, use stdenv.hostPlatform.isLinux instead
+evaluation warning: The `home-manager.users.withoutboat.programs.nixvim.nixpkgs.source` default value has been affected by your flake input `follows`.
+Nixvim's inputs pin Nixpkgs to `aff8a0b28396750446e5537a96461bc4facdb287`. Actual Nixpkgs is following `c043004d1c6985732bcc1cbc5a9c9aecbbb4e0f0`.
+Please remove your `inputs.nixvim.inputs.nixpkgs.follows` or explicitly define `home-manager.users.withoutboat.programs.nixvim.nixpkgs.source` to suppress this warning.
+error:
+… while calling the 'head' builtin
+at «github:nixos/nixpkgs/c043004d1c6985732bcc1cbc5a9c9aecbbb4e0f0?narHash=sha256-7QYjT2vHLuX9Z1pdxHXDKCbh1CR3D/2rywB9Tx0MPRg%3D»/lib/attrsets.nix:1729:13:
+1728|           if length values == 1 || pred here (elemAt values 1) (head values) then
+1729|             head values
+|             ^
+1730|           else
+… while evaluating the attribute 'value'
+at «github:nixos/nixpkgs/c043004d1c6985732bcc1cbc5a9c9aecbbb4e0f0?narHash=sha256-7QYjT2vHLuX9Z1pdxHXDKCbh1CR3D/2rywB9Tx0MPRg%3D»/lib/modules.nix:1148:7:
+1147|     // {
+1148|       value = addErrorContext "while evaluating the option `${showOption loc}':" value;
+|       ^
+1149|       inherit (res.defsFinal') highestPrio;
+… while evaluating the option `system.build.toplevel':
+… while evaluating definitions from `/nix/store/igrbwnqkyn9z88d3kvwhgfrwh6firl0w-source/nixos/modules/system/activation/top-level.nix':
+… while evaluating the option `warnings':
+… while evaluating definitions from `/nix/store/igrbwnqkyn9z88d3kvwhgfrwh6firl0w-source/nixos/modules/system/boot/systemd.nix':
+… while evaluating the option `systemd.services.home-manager-withoutboat.serviceConfig':
+… while evaluating definitions from `/nix/store/nymy8rwvjhl578czq37i6bkxr0s3jkra-source/nixos':
+… while evaluating the option `home-manager.users.withoutboat.home.file."/home/withoutboat/.config/fontconfig/conf.d/10-hm-fonts.conf".source':
+… while evaluating definitions from `/nix/store/nymy8rwvjhl578czq37i6bkxr0s3jkra-source/modules/misc/xdg':
+… while evaluating the option `home-manager.users.withoutboat.xdg.configFile."fontconfig/conf.d/10-hm-fonts.conf".source':
+… while evaluating definitions from `/nix/store/nymy8rwvjhl578czq37i6bkxr0s3jkra-source/modules/misc/fontconfig.nix':
+… while evaluating the option `home-manager.users.withoutboat.fonts.fontconfig.configFile.fonts.source':
+… while evaluating definitions from `/nix/store/nymy8rwvjhl578czq37i6bkxr0s3jkra-source/modules/misc/fontconfig.nix':
+… while evaluating the option `home-manager.users.withoutboat.fonts.fontconfig.configFile.fonts.settings':
+… while evaluating definitions from `/nix/store/nymy8rwvjhl578czq37i6bkxr0s3jkra-source/modules/misc/fontconfig.nix':
+(stack trace truncated; use '--show-trace' to show the full, detailed trace)
+error: Refusing to evaluate package 'slack-4.51.180' in /nix/store/igrbwnqkyn9z88d3kvwhgfrwh6firl0w-source/pkgs/by-name/sl/slack/package.nix:19 because it has an unfree license (‘unfree’)
+a) To temporarily allow unfree packages, you can use an environment variable
+for a single invocation of the nix tools.
+$ export NIXPKGS_ALLOW_UNFREE=1
+Note: When using `nix shell`, `nix build`, `nix develop`, etc with a flake,
+then pass `--impure` in order to allow use of environment variables.
+b) For `nixos-rebuild` you can set
+{ nixpkgs.config.allowUnfree = true; }
+in configuration.nix to override this.
+Alternatively you can configure a predicate to allow specific packages:
+{ nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [
+"slack"
+];
+}
+c) For `nix-env`, `nix-build`, `nix-shell` or any other Nix command you can add
+{ allowUnfree = true; }
+to ~/.config/nixpkgs/config.nix.
+⏱ nixos-install process finished in 31.561s
+INSTALLATION FAILED: nixos-install deployment broke: exit status 1
