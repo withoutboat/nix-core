@@ -1,0 +1,16 @@
+NixOS Bootstrapper crash log
+Build: version 29 (Evaluate the exact preflighted nix-core clone)
+Started: 2026-12-05T00:06:53Z
+
+💾 Target disk set: /dev/nvme0n1. Awaiting EFI selection...
+💿 EFI Choice: Will create new EFI partition on target disk.
+👤 Username registered: withoutboat. Awaiting crypto authority validation...
+🔐 Reusing Wi-Fi credentials from the previous hot-reload session.
+📌 Cloned nix-core origin HEAD: 248d4f60525dbc9728481ba3b85914313097e476
+🔄 Resolving deployment flake inputs before any destructive disk operation...
+✅ First-party nix-home, nix-neovim and nix-hyprland inputs refreshed; third-party lock entries preserved.
+🔎 Validating nixosConfigurations exported by the refreshed nix-core flake before disk operations...
+INSTALLATION FAILED: failed to evaluate nix-core nixosConfigurations before disk partitioning: invalid nix eval JSON output: invalid character 'w' looking for beginning of value
+Output: warning: Git tree '/tmp/nix-core-bootstrap-599758123/nix-core' is dirty
+["lp-lecoo","pc-th"]
+
