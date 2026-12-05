@@ -1,0 +1,38 @@
+NixOS Bootstrapper crash log
+Build: version 33 (Persistent multi-repo workspace)
+Started: 2026-12-05T02:03:34Z
+
+💾 Target disk set: /dev/nvme0n1. Awaiting EFI selection...
+💿 EFI Choice: Will create new EFI partition on target disk.
+👤 Username registered: withoutboat. Awaiting crypto authority validation...
+🔐 Reusing Wi-Fi credentials from the previous hot-reload session.
+📌 Cloned nix-core at e277aa2b5f9fc13c7d8134e410be98c2f557b671
+📌 Cloned nix-home at 45e0eeb2277674021d9d928190a6a953e372efb3
+📌 Cloned nix-neovim at a44d5166157ddcf546d5c80af835e47440eb202e
+📌 Cloned nix-hyprland at 0102dedd20a1a8d1639f240a39a659a230e33e4a
+📦 Loaded 2 host profiles from nix-core/hosts.
+🎯 Profile target set: lp-lecoo. Starting disk installation...
+📌 Persisted Nix workspace: /mnt/home/withoutboat/nix (nix-core deployment commit e36bfd9434591960d99e5a760adce101f255f577)
+error:
+… while updating the lock file of flake 'git+file:///root/nix/nix-core?ref=refs/heads/main&rev=e36bfd9434591960d99e5a760adce101f255f577'
+… while updating the flake input 'nix-home'
+… while updating the flake input 'nix-home/nix-neovim'
+error: undefined variable 'copilotLuaSourceOverlay'
+at /nix/store/5lc3q8s60p3i4alzvxpzzb94w5a8fgzj-source/flake.nix:121:34:
+120|                     config.allowUnfreePackages = allowedUnfreePackages;
+121|                     overlays = [ copilotLuaSourceOverlay ];
+|                                  ^
+122|                   };
+copying channel...
+building the flake in ...
+error:
+… while updating the lock file of flake 'git+file:///root/nix/nix-core?ref=refs/heads/main&rev=e36bfd9434591960d99e5a760adce101f255f577'
+… while updating the flake input 'nix-home'
+… while updating the flake input 'nix-home/nix-neovim'
+error: undefined variable 'copilotLuaSourceOverlay'
+at /mnt/nix/store/5lc3q8s60p3i4alzvxpzzb94w5a8fgzj-source/flake.nix:121:34:
+120|                     config.allowUnfreePackages = allowedUnfreePackages;
+121|                     overlays = [ copilotLuaSourceOverlay ];
+|                                  ^
+122|                   };
+INSTALLATION FAILED: nixos-install deployment broke: exit status 1
