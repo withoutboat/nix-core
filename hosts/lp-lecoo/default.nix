@@ -17,7 +17,7 @@ in
     ../../modules/vial.nix
     ../../modules/logitech.nix
     ../../modules/terminal.nix
-    inputs.nix-home.inputs.nix-hyprland.nixosModules.default
+    inputs.nix-hyprland.nixosModules.default
     ../../modules/sops.nix
     ../../modules/theme.nix
     ../../modules/system.nix
