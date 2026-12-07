@@ -51,7 +51,7 @@ let
     cat >> "$runtime_config" <<'EOF'
 
     [Socks5]
-    BindAddress = 127.0.0.1:25344
+    BindAddress = ${cfg.proxyAddress}
     EOF
 
     "${wireproxy}/bin/wireproxy" -n -c "$runtime_config"
@@ -62,7 +62,7 @@ in
     enable = lib.mkEnableOption "AmneziaWG userspace SOCKS5 proxy";
 
     configFile = lib.mkOption {
-      type = lib.types.nullOr lib.types.path;
+      type = lib.types.nullOr lib.types.str;
       default = if hasConfig then config.sops.secrets.${secretName}.path else null;
       description = "SOPS-decrypted AmneziaWG configuration.";
     };
@@ -112,7 +112,7 @@ in
           DynamicUser = true;
           RuntimeDirectory = "wireproxy";
           RuntimeDirectoryMode = "0700";
-          LoadCredential = [ "awg.conf:${cfg.configFile}" ];
+          LoadCredential = "awg.conf:${cfg.configFile}";
           ExecStartPre = "${prepareConfig} %d/awg.conf %t/wireproxy/config.conf";
           ExecStart = "${wireproxy}/bin/wireproxy -c %t/wireproxy/config.conf";
           Restart = "on-failure";
