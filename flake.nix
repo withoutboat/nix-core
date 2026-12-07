@@ -26,14 +26,9 @@
       url = "github:nix-community/NUR";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    stylix = {
-      url = "github:danth/stylix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
-  outputs = { self, nixpkgs, nix-home, nix-hyprland, sops-nix, nur, stylix, ... }@inputs:
+  outputs = { self, nixpkgs, nix-home, nix-hyprland, sops-nix, nur, ... }@inputs:
   let
     system = "x86_64-linux";
 
@@ -49,7 +44,6 @@
     nixosModules = {
       yubikey = import ./modules/yubikey.nix;
       amneziawg = import ./modules/amneziawg.nix;
-      theme = import ./modules/theme.nix;
       system = import ./modules/system.nix;
       vial = import ./modules/vial.nix;
       default = self.nixosModules.yubikey;
@@ -73,7 +67,6 @@
         ./hosts/pc-th/default.nix
         nix-home.nixosModules.home-manager
         sops-nix.nixosModules.sops
-        stylix.nixosModules.stylix
       ];
     };
 
@@ -86,9 +79,7 @@
         ./hosts/lp-lecoo/default.nix
         nix-home.nixosModules.home-manager
         sops-nix.nixosModules.sops
-        stylix.nixosModules.stylix
       ];
     };
   };
-
 }

@@ -19,7 +19,6 @@ in
     ../../modules/terminal.nix
     inputs.nix-hyprland.nixosModules.default
     ../../modules/sops.nix
-    ../../modules/theme.nix
     ../../modules/system.nix
   ]
   ++ lib.optional hasGeneratedConfiguration generatedConfiguration
