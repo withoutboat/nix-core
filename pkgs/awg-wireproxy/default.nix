@@ -1,14 +1,12 @@
-{ lib, buildGo127Module, fetchFromGitHub }:
+{ lib, buildGo127Module }:
 
 buildGo127Module {
   pname = "awg-wireproxy";
   version = "2.1.0";
 
-  src = fetchFromGitHub {
-    owner = "bropines";
-    repo = "awg-wireproxy";
+  src = builtins.fetchGit {
+    url = "https://github.com/bropines/awg-wireproxy.git";
     rev = "02588433b6328171b594d76f3f16bd3404258a83";
-    hash = lib.fakeHash;
   };
 
   vendorHash = lib.fakeHash;
