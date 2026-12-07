@@ -11,6 +11,7 @@ let
     import hashlib
     import os
     import pathlib
+    import subprocess
     import sys
     import tempfile
     import uuid
@@ -85,6 +86,7 @@ let
                 pass
             raise
 
+    subprocess.run(["nmcli", "connection", "reload"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
     print("Installed {} NetworkManager Wi-Fi profile(s)".format(len(networks)))
   '';
 
@@ -243,10 +245,16 @@ in
         after = [ "sops-install-secrets.service" ];
         serviceConfig = {
           Type = "oneshot";
-          RemainAfterExit = true;
+          RemainAfterExit = false;
           ExecStart = "${python}/bin/python ${wifiProfileInstaller} ${wifiSecretPath}";
         };
       };
+
+      # If the YubiKey is inserted after boot, SOPS can decrypt the file and
+      # this unit can materialize profiles without requiring a reboot.
+      services.udev.extraRules = ''
+        SUBSYSTEM=="usb", ATTR{idVendor}=="1050", TAG+="systemd", ENV{SYSTEMD_WANTS}+="networkmanager-wifi-profiles.service"
+      '';
     })
   ];
 }
