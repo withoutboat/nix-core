@@ -1,8 +1,92 @@
 { config, lib, pkgs, spec ? {}, ... }:
 
 let
-  hasWifi = (spec ? wifiSSID) && (spec ? wifiPass)
-    && spec.wifiSSID != "" && spec.wifiPass != "";
+  wifiSecretFile = ../secrets/wifi.yaml;
+  hasWifiSecret = builtins.pathExists wifiSecretFile;
+  wifiSecretPath = config.sops.secrets."wifi.yaml".path;
+  python = pkgs.python3.withPackages (ps: [ ps.pyyaml ]);
+
+  wifiProfileInstaller = pkgs.writeText "install-wifi-profiles.py" ''
+    import configparser
+    import hashlib
+    import os
+    import pathlib
+    import sys
+    import tempfile
+    import uuid
+
+    import yaml
+
+    secret_path = pathlib.Path(sys.argv[1])
+    if not secret_path.is_file():
+        print("Wi-Fi secret is unavailable; skipping profile installation", file=sys.stderr)
+        raise SystemExit(0)
+
+    with secret_path.open("r", encoding="utf-8") as stream:
+        document = yaml.safe_load(stream) or {}
+
+    networks = document.get("networks", [])
+    if not isinstance(networks, list):
+        raise SystemExit("Invalid Wi-Fi secret: networks must be a list")
+
+    directory = pathlib.Path("/run/NetworkManager/system-connections")
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+
+    for old_profile in directory.glob("nix-core-wifi-*.nmconnection"):
+        old_profile.unlink(missing_ok=True)
+
+    for network in networks:
+        if not isinstance(network, dict):
+            raise SystemExit("Invalid Wi-Fi secret: each network must be a mapping")
+
+        ssid = network.get("ssid")
+        password = network.get("password", "")
+        name = network.get("name") or ssid
+        priority = network.get("priority", 0)
+
+        if not isinstance(ssid, str) or not ssid or len(ssid.encode("utf-8")) > 32:
+            raise SystemExit("Invalid Wi-Fi secret: SSID must contain 1-32 UTF-8 bytes")
+        if not isinstance(password, str) or not isinstance(name, str):
+            raise SystemExit("Invalid Wi-Fi secret: name and password must be strings")
+        if any(character in ssid + password + name for character in "\\r\\n"):
+            raise SystemExit("Invalid Wi-Fi secret: values must not contain line breaks")
+        if not isinstance(priority, int):
+            raise SystemExit("Invalid Wi-Fi secret: priority must be an integer")
+
+        profile = configparser.RawConfigParser(interpolation=None)
+        profile.optionxform = str
+        profile["connection"] = {
+            "id": name,
+            "uuid": str(uuid.uuid5(uuid.NAMESPACE_DNS, "nix-core-wifi:" + ssid)),
+            "type": "wifi",
+            "autoconnect": "true",
+            "autoconnect-priority": str(priority),
+        }
+        profile["wifi"] = {"mode": "infrastructure", "ssid": ssid}
+        if password:
+            profile["wifi-security"] = {"key-mgmt": "wpa-psk", "psk": password}
+        profile["ipv4"] = {"method": "auto"}
+        profile["ipv6"] = {"addr-gen-mode": "stable-privacy", "method": "auto"}
+
+        filename = hashlib.sha256(ssid.encode("utf-8")).hexdigest()[:16]
+        destination = directory / ("nix-core-wifi-" + filename + ".nmconnection")
+        fd, temporary = tempfile.mkstemp(prefix=".wifi-", dir=directory, text=True)
+        try:
+            os.fchmod(fd, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                profile.write(stream, space_around_delimiters=False)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, destination)
+        except Exception:
+            try:
+                os.unlink(temporary)
+            except FileNotFoundError:
+                pass
+            raise
+
+    print("Installed {} NetworkManager Wi-Fi profile(s)".format(len(networks)))
+  '';
 
   bypassCfg = config.networking.bypass;
 
@@ -83,34 +167,6 @@ in
 
   config = lib.mkMerge [
     {
-      # NetworkManager Wi-Fi profiles
-      networking.networkmanager.ensureProfiles = lib.mkIf hasWifi {
-        profiles.${spec.wifiSSID} = {
-          connection = {
-            id = spec.wifiSSID;
-            type = "wifi";
-            autoconnect = "true";
-          };
-          wifi = {
-            mode = "infrastructure";
-            ssid = spec.wifiSSID;
-          };
-          wifi-security = {
-            auth-alg = "open";
-            key-mgmt = "wpa-psk";
-            # psk is sourced from the machine-local hardware.nix (gitignored)
-            psk = spec.wifiPass;
-          };
-          ipv4 = {
-            method = "auto";
-          };
-          ipv6 = {
-            addr-gen-mode = "stable-privacy";
-            method = "auto";
-          };
-        };
-      };
-
       # Firewall base configuration
       networking.firewall = {
         enable = lib.mkDefault true;
@@ -167,6 +223,28 @@ in
         preStart = lib.mkBefore nftBypassCommands;
         serviceConfig = {
           AmbientCapabilities = [ "CAP_NET_ADMIN" "CAP_NET_RAW" "CAP_NET_BIND_SERVICE" ];
+        };
+      };
+    })
+
+    (lib.mkIf hasWifiSecret {
+      sops.secrets."wifi.yaml" = {
+        sopsFile = wifiSecretFile;
+        format = "yaml";
+      };
+
+      # Materialize decrypted profiles in /run, never in the Nix store.
+      # This unit is pulled in by NetworkManager and runs before it starts.
+      systemd.services.networkmanager-wifi-profiles = {
+        description = "Install encrypted nix-core Wi-Fi profiles";
+        wantedBy = [ "NetworkManager.service" ];
+        before = [ "NetworkManager.service" ];
+        wants = [ "sops-install-secrets.service" ];
+        after = [ "sops-install-secrets.service" ];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+          ExecStart = "${python}/bin/python ${wifiProfileInstaller} ${wifiSecretPath}";
         };
       };
     })
