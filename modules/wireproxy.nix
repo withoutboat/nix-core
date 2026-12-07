@@ -29,7 +29,7 @@ let
     meta = {
       description = "Userspace AmneziaWG/WireGuard SOCKS5 proxy";
       homepage = "https://github.com/bropines/awg-wireproxy";
-      license = lib.licenses.mit;
+      license = lib.licenses.isc;
       mainProgram = "wireproxy";
       platforms = [ "x86_64-linux" ];
     };
