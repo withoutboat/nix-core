@@ -7,6 +7,7 @@ let
   secretName = if hasConfig then builtins.baseNameOf configName else null;
   secretFile = if hasConfig then ../secrets + "/${secretName}" else null;
   domainsSecretFile = ../secrets/awg-domains.txt;
+  hasDomains = builtins.pathExists domainsSecretFile;
 
   wireproxy = pkgs.stdenvNoCC.mkDerivation {
     pname = "awg-wireproxy";
@@ -59,10 +60,6 @@ let
         printf 'TunnelDomains = ^(.*\\.)?%s$\n' "$escaped_domain"
         count=$((count + 1))
       done < "$domains_file"
-
-      if [ "$count" -eq 0 ]; then
-        echo "awg-domains.txt must contain at least one domain." >&2
-        exit 1
       fi
     } >> "$runtime_config"
   '';
@@ -93,7 +90,7 @@ in
         restartUnits = [ "awg-wireproxy.service" ];
       };
     })
-    {
+    (lib.mkIf hasDomains {
       sops.secrets."awg-domains.txt" = {
         format = "binary";
         sopsFile = domainsSecretFile;
@@ -101,6 +98,8 @@ in
         owner = "root";
         restartUnits = [ "awg-wireproxy.service" ];
       };
+    })
+    {
       services.awg-wireproxy.enable = lib.mkDefault hasConfig;
     }
     (lib.mkIf cfg.enable {
@@ -120,11 +119,13 @@ in
           DynamicUser = true;
           RuntimeDirectory = "wireproxy";
           RuntimeDirectoryMode = "0700";
-          LoadCredential = [
-            "awg.conf:${cfg.configFile}"
-            "domains.txt:${config.sops.secrets."awg-domains.txt".path}"
-          ];
-          ExecStartPre = "${prepareConfig} %d/awg.conf %d/domains.txt %t/wireproxy/config.conf";
+          LoadCredential = [ "awg.conf:${cfg.configFile}" ]
+            ++ lib.optional hasDomains "domains.txt:${config.sops.secrets."awg-domains.txt".path}";
+          ExecStartPre =
+            if hasDomains then
+              "${prepareConfig} %d/awg.conf %d/domains.txt %t/wireproxy/config.conf"
+            else
+              "${prepareConfig} %d/awg.conf %t/wireproxy/config.conf";
           ExecStart = "${wireproxy}/bin/wireproxy -c %t/wireproxy/config.conf";
           Restart = "on-failure";
           RestartSec = "5s";

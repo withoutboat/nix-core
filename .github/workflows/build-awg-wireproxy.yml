@@ -1,0 +1,24 @@
+name: Build AWG Wireproxy
+
+on:
+  pull_request:
+    paths:
+      - "pkgs/awg-wireproxy/**"
+      - "modules/wireproxy.nix"
+      - "flake.nix"
+      - "flake.lock"
+      - ".github/workflows/build-awg-wireproxy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DeterminateSystems/nix-installer-action@v14
+      - uses: DeterminateSystems/magic-nix-cache-action@v8
+      - name: Build AWG Wireproxy
+        run: nix build .#awg-wireproxy --print-build-logs
