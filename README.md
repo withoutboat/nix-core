@@ -34,15 +34,15 @@ For network diagnostics, connectivity checks, and split-tunnel inspection tools,
 
 ## Network & AmneziaWG proxy
 
-- `modules/networks.nix` configures only the NetworkManager Wi-Fi profile.
-- `modules/wireproxy.nix` runs the pinned `bropines/awg-wireproxy` v2.1.0 userspace client as an unprivileged systemd service.
+- `modules/wireproxy.nix` runs the locally packaged `bropines/awg-wireproxy` v2.1.0 userspace client as an unprivileged systemd service.
+- `pkgs/awg-wireproxy` builds the upstream Go source with the Go 1.27 toolchain from nixpkgs.
 - The encrypted `secrets/amnezia_for_awg.conf` is copied unchanged into `/run/wireproxy/config.conf`; the original file and credentials never enter the Nix store.
-- The service appends a local SOCKS5 listener and one `TunnelDomains` regular expression per entry in encrypted `secrets/awg-domains.txt`.
+- The domain list `secrets/awg-domains.txt` is optional. If present, it is loaded as a SOPS binary secret and the service appends one `TunnelDomains` expression per entry. If absent, the service starts with only the SOCKS5 listener and no domain rules.
 - Domain entries are plain FQDNs, one per line. Empty lines and lines beginning with `#` are ignored. Matching covers the apex domain and all subdomains. URLs, ports, paths, wildcards and user-supplied regular expressions are rejected.
-- Both SOPS secrets restart `awg-wireproxy.service` when rotated. Updating the encrypted domain list therefore requires no Nix configuration change or system rebuild.
+- When the domain secret exists, changing either SOPS secret restarts `awg-wireproxy.service`. Editing the encrypted domain list does not require a Nix rebuild after the secret has been declared by the configuration.
 - The proxy listens only on `127.0.0.1:25344`. Applications must explicitly use SOCKS5; this is not a transparent system-wide VPN.
 
-Create the domain list locally and encrypt it with the configured YubiKey recipient:
+Optional domain routing can be enabled by creating and encrypting the list before rebuilding:
 
 ```bash
 cat > secrets/awg-domains.txt <<'EOF'
@@ -53,7 +53,7 @@ EOF
 sops --encrypt --in-place secrets/awg-domains.txt
 ```
 
-After creating the encrypted file, rebuild the system. Later edits can be made with `sops secrets/awg-domains.txt`; sops-nix installs the updated secret and restarts the proxy.
+If the file is absent, no domain-routing rules are added. To enable it later, add and encrypt the file, then rebuild once so sops-nix registers the secret. Subsequent edits can be made with `sops secrets/awg-domains.txt` without rebuilding.
 
 Check the service:
 
@@ -62,7 +62,7 @@ systemctl status awg-wireproxy.service
 journalctl -u awg-wireproxy.service -b
 ```
 
-The upstream project documents SOCKS5 domain routing and AmneziaWG 1.0–3.x support: https://github.com/bropines/awg-wireproxy.
+Upstream: https://github.com/bropines/awg-wireproxy.
 
 ## Secret Management with sops-nix and YubiKey
 
