@@ -48,7 +48,7 @@ let
             raise SystemExit("Invalid Wi-Fi secret: SSID must contain 1-32 UTF-8 bytes")
         if not isinstance(password, str) or not isinstance(name, str):
             raise SystemExit("Invalid Wi-Fi secret: name and password must be strings")
-        if any(character in ssid + password + name for character in "\\r\\n"):
+        if "\\r" in ssid + password + name or "\\n" in ssid + password + name:
             raise SystemExit("Invalid Wi-Fi secret: values must not contain line breaks")
         if not isinstance(priority, int):
             raise SystemExit("Invalid Wi-Fi secret: priority must be an integer")
