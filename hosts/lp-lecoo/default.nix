@@ -59,6 +59,7 @@ in
 
   environment.systemPackages = with pkgs; [
     git curl home-manager
+    inputs.nix-bin.packages.${pkgs.system}.scripts
   ];
 
   system.stateVersion = "26.11";
