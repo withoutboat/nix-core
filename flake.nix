@@ -58,7 +58,7 @@
   {
     nixosModules = {
       yubikey = import ./modules/yubikey.nix;
-      amneziawg = import ./modules/amneziawg.nix;
+      wireproxy = import ./modules/wireproxy.nix;
       system = import ./modules/system.nix;
       vial = import ./modules/vial.nix;
       default = self.nixosModules.yubikey;

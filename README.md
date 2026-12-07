@@ -8,7 +8,7 @@ Host entrypoints now live under `hosts/<name>/default.nix` so they are compatibl
 - `hosts/iso-installer/default.nix` is the ISO host/profile used by `.#iso-installer`
 - bootstrapper-generated machine-local files stay next to the host entrypoint as `hosts/<name>/hardware.nix` and `hosts/<name>/configuration.nix`
 
-`hosts/<name>/configuration.nix` can provide runtime values through `_module.args.spec` (for example `username`, `cpu`, `gpu`, `nvidiaOpen`, Wi-Fi settings, PRIME bus IDs, and `amneziaConfig`). These generated files are gitignored and should not be moved back to the repository root.
+`hosts/<name>/configuration.nix` can provide runtime values through `_module.args.spec` (for example `username`, `cpu`, `gpu`, `nvidiaOpen`, Wi-Fi settings, PRIME bus IDs, and `wireproxyConfig`). These generated files are gitignored and should not be moved back to the repository root.
 
 For `pc-th`, `hosts/pc-th/hardware.nix` is required once `hosts/pc-th/configuration.nix` has been generated. This keeps clean GitHub evaluation working while still making `nixos-install --flake .#pc-th` fail clearly until the bootstrapper has written the machine-specific hardware file.
 
@@ -32,57 +32,37 @@ For USB creation, initial bootstrapper installation, and the one-time update pro
 
 For network diagnostics, connectivity checks, and split-tunnel inspection tools, see [tests/README.md](tests/README.md).
 
-## Network Architecture & AmneziaWG Integration (`pc-th`)
+## Network & AmneziaWG proxy
 
-The network stack is modular and split into two specialized modules:
+- `modules/networks.nix` configures only the NetworkManager Wi-Fi profile.
+- `modules/wireproxy.nix` runs the pinned `bropines/awg-wireproxy` v2.1.0 userspace client as an unprivileged systemd service.
+- The encrypted `secrets/amnezia_for_awg.conf` is copied unchanged into `/run/wireproxy/config.conf`; the original file and credentials never enter the Nix store.
+- The service appends a local SOCKS5 listener and one `TunnelDomains` regular expression per entry in encrypted `secrets/awg-domains.txt`.
+- Domain entries are plain FQDNs, one per line. Empty lines and lines beginning with `#` are ignored. Matching covers the apex domain and all subdomains. URLs, ports, paths, wildcards and user-supplied regular expressions are rejected.
+- Both SOPS secrets restart `awg-wireproxy.service` when rotated. Updating the encrypted domain list therefore requires no Nix configuration change or system rebuild.
+- The proxy listens only on `127.0.0.1:25344`. Applications must explicitly use SOCKS5; this is not a transparent system-wide VPN.
 
-### 1. `modules/networks.nix` (Networking, Firewall, DNS & Split-Tunnel Bypass)
-- **Wi-Fi**: NetworkManager profiles are declared with `networking.networkmanager.ensureProfiles`. Credentials are extracted from flat top-level keys in encrypted `secrets/wifi.yaml` by SOPS and supplied through a runtime environment file in `/run` (never the Nix store). `InitNetwork` uses autoconnect priority `100`; NetworkManager owns the system-wide connection, independent of the desktop session. Adding another managed network means adding its SOPS keys and declarative profile, then rebuilding.
-- **Firewall & Filtering**: Configures `networking.firewall` with `checkReversePath = "loose"` to prevent asymmetric return packet drops on split-tunnel routes.
-- **Split Tunnel (Domain Bypass)**:
-  - Option `networking.bypass.enable` (defaults to `true`).
-  - Traffic to Nix caches and repositories (`nixos.org`, `cachix.org`, `flakehub.com`, `garnix.io`, `gitlab.com`, `codeberg.org`, `crates.io`) routes directly via default gateway (GitHub traffic routes through VPN for Copilot and other services).
-  - Managed via `dnsmasq` and `nftables`: `dnsmasq` dynamically populates the `@bypass_v4` set in table `inet awg_bypass`, and the `output` chain tags packets with mark `51820`, steering them into `table main`.
-  - DNS Protection: `dnsmasq` configured with `no-resolv = true`, preventing stalls caused by unreachable DNS servers inside the tunnel or broken DHCP responses.
-- **Kernel Parameters**: `rp_filter = 2` (loose) and `ip_forward = 1`.
+Create the domain list locally and encrypt it with the configured YubiKey recipient:
 
-### 2. `modules/amneziawg.nix` (Isolated AmneziaWG Logic)
-- Dedicated solely to the AmneziaWG tunnel interface:
-  - Kernel module loading (`amneziawg`) and system packages (`amneziawg-tools`, `amneziawg-go`).
-  - Automatic SOPS binary secret registration using `_module.args.spec.amneziaConfig` (e.g., `"amnezia_for_awg.conf"`).
-  - Lifecycle management of the `awg-quick-${cfg.interfaceName}` systemd service.
-  - Strips `DNS =` lines before launching `awg-quick`, preventing `/etc/resolv.conf` from being overwritten.
-  - Marks interface as unmanaged by NetworkManager (`unmanaged`).
+```bash
+cat > secrets/awg-domains.txt <<'EOF'
+# Domains routed through AmneziaWG
+example.com
+another-domain.org
+EOF
+sops --encrypt --in-place secrets/awg-domains.txt
+```
 
-For full tunnel operation, preserve routes in the configuration file, including `AllowedIPs = 0.0.0.0/0` and `AllowedIPs = ::/0`.
+After creating the encrypted file, rebuild the system. Later edits can be made with `sops secrets/awg-domains.txt`; sops-nix installs the updated secret and restarts the proxy.
 
-### After merge
+Check the service:
 
-1. If you prefer a generated lockfile, refresh the input pin locally:
+```bash
+systemctl status awg-wireproxy.service
+journalctl -u awg-wireproxy.service -b
+```
 
-   ```bash
-   nix flake lock --update-input nix-home
-   ```
-
-2. Rebuild `pc-th`:
-
-   ```bash
-   sudo nixos-rebuild switch --flake .#pc-th
-   ```
-
-3. Verify the service and connection:
-
-   ```bash
-   systemctl status awg-quick-awg0
-   sudo awg show
-   ```
-
-If you rename the interface, the systemd unit name changes to
-`awg-quick-<interfaceName>` (with `wg-quick-<interfaceName>` retained as an alias).
-
-⚠️ `secrets/amnezia_for_awg.conf` currently contains intentionally published
-test keys for validation. Treat these keys as compromised and replace the config
-and all related keys after verification.
+The upstream project documents SOCKS5 domain routing and AmneziaWG 1.0–3.x support: https://github.com/bropines/awg-wireproxy.
 
 ## Secret Management with sops-nix and YubiKey
 
