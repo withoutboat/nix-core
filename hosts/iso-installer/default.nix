@@ -77,6 +77,9 @@ in
 
   environment.systemPackages = with pkgs; [
     git
+    sops
+    age
+    age-plugin-yubikey
     openssh
     cryptsetup
     zfs
