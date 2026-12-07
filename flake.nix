@@ -64,6 +64,8 @@
       default = self.nixosModules.yubikey;
     };
 
+    packages.${system}.awg-wireproxy = pkgs.callPackage ./pkgs/awg-wireproxy { };
+
     packages.${system}.iso-installer = (nixpkgs.lib.nixosSystem {
       inherit system;
       modules = [
