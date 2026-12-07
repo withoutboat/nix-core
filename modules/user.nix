@@ -5,26 +5,29 @@ in
 {
   users.users.${username} = {
     isNormalUser = true;
-    description = "Primary User"; 
+    description = "Primary User";
     extraGroups = [ "networkmanager" "wheel" "video" "audio" "plugdev" ];
     shell = pkgs.zsh;
-    password = "pssword";
   };
 
   home-manager = {
     useUserPackages = true;
     backupFileExtension = "backup";
-    extraSpecialArgs = { 
-      inherit inputs; 
+    extraSpecialArgs = {
+      inherit inputs;
       inherit username;
     };
-    users.${username} = inputs.nix-home.homeModules.default;
+    users.${username} = {
+      imports = [
+        inputs.nix-home.homeModules.default
+      ];
+    };
   };
 
   users.users.greeter = {
     isSystemUser = true;
     group = "greeter";
-    extraGroups = [ "video" "input" ]; 
+    extraGroups = [ "video" "input" ];
   };
   users.groups.greeter = {};
 }
