@@ -43,6 +43,9 @@ let
 
     install -m 0600 "$source_config" "$runtime_config"
 
+    # Remove awg-quick-only DNS and empty optional parameters.
+    ${pkgs.gnused}/bin/sed -i -E '/^[[:space:]]*[A-Za-z0-9_-]+[[:space:]]*=[[:space:]]*$/d; /^[[:space:]]*DNS[[:space:]]*=/d' "$runtime_config"
+
     if grep -Eq '^[[:space:]]*\[Socks5\][[:space:]]*$' "$runtime_config"; then
       echo "The AmneziaWG config already contains a [Socks5] section; refusing to risk a non-loopback listener." >&2
       exit 1
