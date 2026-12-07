@@ -1,8 +1,8 @@
 { config, lib, pkgs, spec ? {}, ... }:
 
 let
-  hasWifi = (spec ? wifiSSID) && (spec ? wifiPass)
-    && spec.wifiSSID != "" && spec.wifiPass != "";
+  wifiSecretFile = ../secrets/wifi.yaml;
+  hasWifiSecret = builtins.pathExists wifiSecretFile;
 
   bypassCfg = config.networking.bypass;
 
@@ -83,34 +83,6 @@ in
 
   config = lib.mkMerge [
     {
-      # NetworkManager Wi-Fi profiles
-      networking.networkmanager.ensureProfiles = lib.mkIf hasWifi {
-        profiles.${spec.wifiSSID} = {
-          connection = {
-            id = spec.wifiSSID;
-            type = "wifi";
-            autoconnect = "true";
-          };
-          wifi = {
-            mode = "infrastructure";
-            ssid = spec.wifiSSID;
-          };
-          wifi-security = {
-            auth-alg = "open";
-            key-mgmt = "wpa-psk";
-            # psk is sourced from the machine-local hardware.nix (gitignored)
-            psk = spec.wifiPass;
-          };
-          ipv4 = {
-            method = "auto";
-          };
-          ipv6 = {
-            addr-gen-mode = "stable-privacy";
-            method = "auto";
-          };
-        };
-      };
-
       # Firewall base configuration
       networking.firewall = {
         enable = lib.mkDefault true;
@@ -168,6 +140,59 @@ in
         serviceConfig = {
           AmbientCapabilities = [ "CAP_NET_ADMIN" "CAP_NET_RAW" "CAP_NET_BIND_SERVICE" ];
         };
+      };
+    })
+
+    (lib.mkIf hasWifiSecret {
+      sops.secrets = {
+        wifi_ssid = {
+          sopsFile = wifiSecretFile;
+          format = "yaml";
+          key = "InitNetwork_ssid";
+        };
+        wifi_password = {
+          sopsFile = wifiSecretFile;
+          format = "yaml";
+          key = "InitNetwork_password";
+        };
+      };
+
+      sops.templates."networkmanager-wifi.env".content = ''
+        WIFI_INITNETWORK_SSID="${config.sops.placeholder.wifi_ssid}"
+        WIFI_INITNETWORK_PASSWORD="${config.sops.placeholder.wifi_password}"
+      '';
+
+      networking.networkmanager.ensureProfiles = {
+        environmentFiles = [ config.sops.templates."networkmanager-wifi.env".path ];
+
+        profiles.InitNetwork = {
+          connection = {
+            id = "InitNetwork";
+            type = "wifi";
+            autoconnect = true;
+            autoconnect-priority = 100;
+            permissions = "";
+          };
+
+          wifi = {
+            mode = "infrastructure";
+            ssid = "$WIFI_INITNETWORK_SSID";
+          };
+
+          wifi-security = {
+            key-mgmt = "wpa-psk";
+            psk = "$WIFI_INITNETWORK_PASSWORD";
+          };
+
+          ipv4.method = "auto";
+          ipv6.method = "auto";
+        };
+      };
+
+      # Wait for SOPS decryption before the native NetworkManager profile unit.
+      systemd.services.NetworkManager-ensure-profiles = {
+        wants = [ "sops-install-secrets.service" ];
+        after = [ "sops-install-secrets.service" ];
       };
     })
   ];
