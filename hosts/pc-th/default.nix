@@ -1,4 +1,4 @@
-{ pkgs, lib, ... }:
+{ pkgs, lib, inputs, ... }:
 
 let
   generatedConfiguration = ./configuration.nix;
@@ -17,7 +17,7 @@ in
     ../../modules/vial.nix
     ../../modules/logitech.nix
     ../../modules/terminal.nix
-    ../../modules/hyperland.nix
+    inputs.nix-home.inputs.nix-hyprland.nixosModules.default
     ../../modules/sops.nix
     ../../modules/theme.nix
     ../../modules/system.nix
