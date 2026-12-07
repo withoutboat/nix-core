@@ -32,26 +32,37 @@ For USB creation, initial bootstrapper installation, and the one-time update pro
 
 For network diagnostics, connectivity checks, and split-tunnel inspection tools, see [tests/README.md](tests/README.md).
 
-## Network & AmneziaWG Proxy
+## Network & AmneziaWG proxy
 
-Networking is intentionally kept small:
-
-- `modules/networks.nix` configures only the NetworkManager Wi-Fi profile. SSID and password are read from encrypted `secrets/wifi.yaml` through SOPS and supplied using a runtime environment file.
+- `modules/networks.nix` configures only the NetworkManager Wi-Fi profile.
 - `modules/wireproxy.nix` runs the pinned `bropines/awg-wireproxy` v2.1.0 userspace client as an unprivileged systemd service.
-- The existing encrypted `secrets/amnezia_for_awg.conf` remains the source of the AmneziaWG peer configuration. It is loaded as a systemd credential and copied to a private runtime directory; the SOCKS5 section is appended there, never to the encrypted source or the Nix store.
-- The SOCKS5 listener is bound to `127.0.0.1:25344`. Applications must explicitly use this proxy (for example `socks5h://127.0.0.1:25344`); this is not a transparent system-wide VPN interface.
-- No kernel AmneziaWG module, `awg-quick`, dnsmasq, DNS bypass, policy routing, nftables bypass sets, or extra firewall rules are configured by these modules.
+- The encrypted `secrets/amnezia_for_awg.conf` is copied unchanged into `/run/wireproxy/config.conf`; the original file and credentials never enter the Nix store.
+- The service appends a local SOCKS5 listener and one `TunnelDomains` regular expression per entry in encrypted `secrets/awg-domains.txt`.
+- Domain entries are plain FQDNs, one per line. Empty lines and lines beginning with `#` are ignored. Matching covers the apex domain and all subdomains. URLs, ports, paths, wildcards and user-supplied regular expressions are rejected.
+- Both SOPS secrets restart `awg-wireproxy.service` when rotated. Updating the encrypted domain list therefore requires no Nix configuration change or system rebuild.
+- The proxy listens only on `127.0.0.1:25344`. Applications must explicitly use SOCKS5; this is not a transparent system-wide VPN.
 
-Check the proxy service:
+Create the domain list locally and encrypt it with the configured YubiKey recipient:
+
+```bash
+cat > secrets/awg-domains.txt <<'EOF'
+# Domains routed through AmneziaWG
+example.com
+another-domain.org
+EOF
+sops --encrypt --in-place secrets/awg-domains.txt
+```
+
+After creating the encrypted file, rebuild the system. Later edits can be made with `sops secrets/awg-domains.txt`; sops-nix installs the updated secret and restarts the proxy.
+
+Check the service:
 
 ```bash
 systemctl status awg-wireproxy.service
 journalctl -u awg-wireproxy.service -b
 ```
 
-The upstream project is [bropines/awg-wireproxy](https://github.com/bropines/awg-wireproxy). The package is pinned to v2.1.0 and its Linux amd64 release archive is hash-verified.
-
-> **Credential check:** This repository previously documented `secrets/amnezia_for_awg.conf` as containing intentionally published test keys. I did not decrypt or change that file. Confirm that it contains your own valid AmneziaWG profile before expecting a successful handshake; replace it if those test credentials are still present.
+The upstream project documents SOCKS5 domain routing and AmneziaWG 1.0–3.x support: https://github.com/bropines/awg-wireproxy.
 
 ## Secret Management with sops-nix and YubiKey
 

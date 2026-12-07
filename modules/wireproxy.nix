@@ -2,30 +2,25 @@
 
 let
   cfg = config.services.awg-wireproxy;
-
-  configName = spec.wireproxyConfig or spec.amneziaConfig or null;
+  configName = spec.wireproxyConfig or null;
   hasConfig = configName != null && configName != "";
   secretName = if hasConfig then builtins.baseNameOf configName else null;
   secretFile = if hasConfig then ../secrets + "/${secretName}" else null;
+  domainsSecretFile = ../secrets/awg-domains.txt;
 
   wireproxy = pkgs.stdenvNoCC.mkDerivation {
     pname = "awg-wireproxy";
     version = "2.1.0";
-
     src = pkgs.fetchurl {
       url = "https://github.com/bropines/awg-wireproxy/releases/download/v2.1.0/awg-wireproxy_2.1.0_linux_amd64.tar.gz";
       hash = "sha256-qgXbxnGYtWQXM05KqL/Kc80jupRutw4ccgWyMZ1hgxE=";
     };
-
-    dontUnpack = false;
     dontBuild = true;
-
     installPhase = ''
       runHook preInstall
       install -Dm755 wireproxy $out/bin/wireproxy
       runHook postInstall
     '';
-
     meta = {
       description = "Userspace AmneziaWG/WireGuard SOCKS5 proxy";
       homepage = "https://github.com/bropines/awg-wireproxy";
@@ -37,39 +32,49 @@ let
 
   prepareConfig = pkgs.writeShellScript "awg-wireproxy-prepare-config" ''
     set -euo pipefail
-
     source_config="$1"
-    runtime_config="$2"
+    domains_file="$2"
+    runtime_config="$3"
 
     ${pkgs.coreutils}/bin/install -m 0600 "$source_config" "$runtime_config"
 
-    # Remove awg-quick-only DNS and empty optional parameters.
-    ${pkgs.gnused}/bin/sed -i -E '/^[[:space:]]*[A-Za-z0-9_-]+[[:space:]]*=[[:space:]]*$/d; /^[[:space:]]*DNS[[:space:]]*=/d' "$runtime_config"
+    {
+      printf '\n[Socks5]\n'
+      printf 'BindAddress = %s\n' '${cfg.proxyAddress}'
+      count=0
 
-    if ${pkgs.gnugrep}/bin/grep -Eq '^[[:space:]]*\[Socks5\][[:space:]]*$' "$runtime_config"; then
-      echo "The AmneziaWG config already contains a [Socks5] section; refusing to risk a non-loopback listener." >&2
-      exit 1
-    fi
+      while IFS= read -r domain || [ -n "$domain" ]; do
+        domain="$(printf '%s' "$domain" | ${pkgs.gnused}/bin/sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')"
+        case "$domain" in
+          ""|\#*) continue ;;
+        esac
 
-    ${pkgs.coreutils}/bin/cat >> "$runtime_config" <<'EOF'
+        if ! printf '%s\n' "$domain" | ${pkgs.gnugrep}/bin/grep -Eq '^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$'; then
+          echo "Invalid domain in awg-domains.txt: $domain" >&2
+          exit 1
+        fi
 
-    [Socks5]
-    BindAddress = ${cfg.proxyAddress}
-    EOF
+        domain="$(printf '%s' "$domain" | ${pkgs.coreutils}/bin/tr '[:upper:]' '[:lower:]')"
+        escaped_domain="$(printf '%s' "$domain" | ${pkgs.gnused}/bin/sed 's/\./\\./g')"
+        printf 'TunnelDomains = ^(.*\\.)?%s$\n' "$escaped_domain"
+        count=$((count + 1))
+      done < "$domains_file"
 
-    "${wireproxy}/bin/wireproxy" -n -c "$runtime_config"
+      if [ "$count" -eq 0 ]; then
+        echo "awg-domains.txt must contain at least one domain." >&2
+        exit 1
+      fi
+    } >> "$runtime_config"
   '';
 in
 {
   options.services.awg-wireproxy = {
     enable = lib.mkEnableOption "AmneziaWG userspace SOCKS5 proxy";
-
     configFile = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = if hasConfig then config.sops.secrets.${secretName}.path else null;
       description = "SOPS-decrypted AmneziaWG configuration.";
     };
-
     proxyAddress = lib.mkOption {
       type = lib.types.str;
       default = "127.0.0.1:25344";
@@ -88,39 +93,41 @@ in
         restartUnits = [ "awg-wireproxy.service" ];
       };
     })
-
     {
+      sops.secrets."awg-domains.txt" = {
+        format = "binary";
+        sopsFile = domainsSecretFile;
+        mode = "0400";
+        owner = "root";
+        restartUnits = [ "awg-wireproxy.service" ];
+      };
       services.awg-wireproxy.enable = lib.mkDefault hasConfig;
     }
-
     (lib.mkIf cfg.enable {
-      assertions = [
-        {
-          assertion = cfg.configFile != null;
-          message = "services.awg-wireproxy requires spec.wireproxyConfig (or legacy spec.amneziaConfig) pointing to an encrypted config in secrets/.";
-        }
-      ];
-
+      assertions = [{
+        assertion = cfg.configFile != null;
+        message = "services.awg-wireproxy requires spec.wireproxyConfig pointing to an encrypted config in secrets/.";
+      }];
       environment.systemPackages = [ wireproxy ];
-
       systemd.services.awg-wireproxy = {
         description = "AmneziaWG userspace SOCKS5 proxy";
         documentation = [ "https://github.com/bropines/awg-wireproxy" ];
         wantedBy = [ "multi-user.target" ];
         wants = [ "network-online.target" "sops-install-secrets.service" ];
         after = [ "network-online.target" "sops-install-secrets.service" ];
-
         serviceConfig = {
           Type = "simple";
           DynamicUser = true;
           RuntimeDirectory = "wireproxy";
           RuntimeDirectoryMode = "0700";
-          LoadCredential = "awg.conf:${cfg.configFile}";
-          ExecStartPre = "${prepareConfig} %d/awg.conf %t/wireproxy/config.conf";
+          LoadCredential = [
+            "awg.conf:${cfg.configFile}"
+            "domains.txt:${config.sops.secrets."awg-domains.txt".path}"
+          ];
+          ExecStartPre = "${prepareConfig} %d/awg.conf %d/domains.txt %t/wireproxy/config.conf";
           ExecStart = "${wireproxy}/bin/wireproxy -c %t/wireproxy/config.conf";
           Restart = "on-failure";
           RestartSec = "5s";
-
           NoNewPrivileges = true;
           PrivateTmp = true;
           PrivateDevices = true;
