@@ -41,17 +41,17 @@ let
     source_config="$1"
     runtime_config="$2"
 
-    install -m 0600 "$source_config" "$runtime_config"
+    ${pkgs.coreutils}/bin/install -m 0600 "$source_config" "$runtime_config"
 
     # Remove awg-quick-only DNS and empty optional parameters.
     ${pkgs.gnused}/bin/sed -i -E '/^[[:space:]]*[A-Za-z0-9_-]+[[:space:]]*=[[:space:]]*$/d; /^[[:space:]]*DNS[[:space:]]*=/d' "$runtime_config"
 
-    if grep -Eq '^[[:space:]]*\[Socks5\][[:space:]]*$' "$runtime_config"; then
+    if ${pkgs.gnugrep}/bin/grep -Eq '^[[:space:]]*\[Socks5\][[:space:]]*$' "$runtime_config"; then
       echo "The AmneziaWG config already contains a [Socks5] section; refusing to risk a non-loopback listener." >&2
       exit 1
     fi
 
-    cat >> "$runtime_config" <<'EOF'
+    ${pkgs.coreutils}/bin/cat >> "$runtime_config" <<'EOF'
 
     [Socks5]
     BindAddress = ${cfg.proxyAddress}
