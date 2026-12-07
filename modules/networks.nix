@@ -3,92 +3,6 @@
 let
   wifiSecretFile = ../secrets/wifi.yaml;
   hasWifiSecret = builtins.pathExists wifiSecretFile;
-  wifiSecretPath = config.sops.secrets."wifi.yaml".path;
-  python = pkgs.python3.withPackages (ps: [ ps.pyyaml ]);
-
-  wifiProfileInstaller = pkgs.writeText "install-wifi-profiles.py" ''
-    import configparser
-    import hashlib
-    import os
-    import pathlib
-    import subprocess
-    import sys
-    import tempfile
-    import uuid
-
-    import yaml
-
-    secret_path = pathlib.Path(sys.argv[1])
-    if not secret_path.is_file():
-        print("Wi-Fi secret is unavailable; skipping profile installation", file=sys.stderr)
-        raise SystemExit(0)
-
-    with secret_path.open("r", encoding="utf-8") as stream:
-        document = yaml.safe_load(stream) or {}
-
-    networks = document.get("networks", [])
-    if not isinstance(networks, list):
-        raise SystemExit("Invalid Wi-Fi secret: networks must be a list")
-
-    directory = pathlib.Path("/run/NetworkManager/system-connections")
-    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-
-    for old_profile in directory.glob("nix-core-wifi-*.nmconnection"):
-        old_profile.unlink(missing_ok=True)
-
-    for network in networks:
-        if not isinstance(network, dict):
-            raise SystemExit("Invalid Wi-Fi secret: each network must be a mapping")
-
-        ssid = network.get("ssid")
-        password = network.get("password", "")
-        name = network.get("name") or ssid
-        priority = network.get("priority", 0)
-
-        if not isinstance(ssid, str) or not ssid or len(ssid.encode("utf-8")) > 32:
-            raise SystemExit("Invalid Wi-Fi secret: SSID must contain 1-32 UTF-8 bytes")
-        if not isinstance(password, str) or not isinstance(name, str):
-            raise SystemExit("Invalid Wi-Fi secret: name and password must be strings")
-        if "\r" in ssid + password + name or "\n" in ssid + password + name:
-            raise SystemExit("Invalid Wi-Fi secret: values must not contain line breaks")
-        if not isinstance(priority, int):
-            raise SystemExit("Invalid Wi-Fi secret: priority must be an integer")
-
-        profile = configparser.RawConfigParser(interpolation=None)
-        profile.optionxform = str
-        profile["connection"] = {
-            "id": name,
-            "uuid": str(uuid.uuid5(uuid.NAMESPACE_DNS, "nix-core-wifi:" + ssid)),
-            "type": "wifi",
-            "autoconnect": "true",
-            "autoconnect-priority": str(priority),
-        }
-        profile["wifi"] = {"mode": "infrastructure", "ssid": ssid}
-        if password:
-            profile["wifi-security"] = {"key-mgmt": "wpa-psk", "psk": password}
-        profile["ipv4"] = {"method": "auto"}
-        profile["ipv6"] = {"addr-gen-mode": "stable-privacy", "method": "auto"}
-
-        filename = hashlib.sha256(ssid.encode("utf-8")).hexdigest()[:16]
-        destination = directory / ("nix-core-wifi-" + filename + ".nmconnection")
-        fd, temporary = tempfile.mkstemp(prefix=".wifi-", dir=directory, text=True)
-        try:
-            os.fchmod(fd, 0o600)
-            with os.fdopen(fd, "w", encoding="utf-8") as stream:
-                profile.write(stream, space_around_delimiters=False)
-                stream.flush()
-                os.fsync(stream.fileno())
-            os.replace(temporary, destination)
-        except Exception:
-            try:
-                os.unlink(temporary)
-            except FileNotFoundError:
-                pass
-            raise
-
-    subprocess.run(["nmcli", "connection", "reload"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
-    print("Installed {} NetworkManager Wi-Fi profile(s)".format(len(networks)))
-  '';
 
   bypassCfg = config.networking.bypass;
 
@@ -230,31 +144,57 @@ in
     })
 
     (lib.mkIf hasWifiSecret {
-      sops.secrets."wifi.yaml" = {
-        sopsFile = wifiSecretFile;
-        format = "yaml";
-      };
-
-      # Materialize decrypted profiles in /run, never in the Nix store.
-      # This unit is pulled in by NetworkManager and runs before it starts.
-      systemd.services.networkmanager-wifi-profiles = {
-        description = "Install encrypted nix-core Wi-Fi profiles";
-        wantedBy = [ "NetworkManager.service" ];
-        before = [ "NetworkManager.service" ];
-        wants = [ "sops-install-secrets.service" ];
-        after = [ "sops-install-secrets.service" ];
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = false;
-          ExecStart = "${python}/bin/python ${wifiProfileInstaller} ${wifiSecretPath}";
+      sops.secrets = {
+        wifi_ssid = {
+          sopsFile = wifiSecretFile;
+          format = "yaml";
+          key = "InitNetwork_ssid";
+        };
+        wifi_password = {
+          sopsFile = wifiSecretFile;
+          format = "yaml";
+          key = "InitNetwork_password";
         };
       };
 
-      # If the YubiKey is inserted after boot, SOPS can decrypt the file and
-      # this unit can materialize profiles without requiring a reboot.
-      services.udev.extraRules = ''
-        SUBSYSTEM=="usb", ATTR{idVendor}=="1050", TAG+="systemd", ENV{SYSTEMD_WANTS}+="networkmanager-wifi-profiles.service"
+      sops.templates."networkmanager-wifi.env".content = ''
+        WIFI_INITNETWORK_SSID="${config.sops.placeholder.wifi_ssid}"
+        WIFI_INITNETWORK_PASSWORD="${config.sops.placeholder.wifi_password}"
       '';
+
+      networking.networkmanager.ensureProfiles = {
+        environmentFiles = [ config.sops.templates."networkmanager-wifi.env".path ];
+
+        profiles.InitNetwork = {
+          connection = {
+            id = "InitNetwork";
+            type = "wifi";
+            autoconnect = true;
+            autoconnect-priority = 100;
+            permissions = "";
+          };
+
+          wifi = {
+            mode = "infrastructure";
+            ssid = "$WIFI_INITNETWORK_SSID";
+          };
+
+          wifi-security = {
+            key-mgmt = "wpa-psk";
+            psk = "$WIFI_INITNETWORK_PASSWORD";
+          };
+
+          ipv4.method = "auto";
+          ipv6.method = "auto";
+        };
+      };
+
+      # Decrypt the Wi-Fi credentials before the native NetworkManager
+      # ensure-profiles unit materializes the profile.
+      systemd.services.NetworkManager-ensure-profiles = {
+        wants = [ "sops-install-secrets.service" ];
+        after = [ "sops-install-secrets.service" ];
+      };
     })
   ];
 }
