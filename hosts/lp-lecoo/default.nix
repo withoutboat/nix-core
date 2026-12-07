@@ -12,7 +12,7 @@ in
     ../../modules/user.nix
     ../../modules/hardware-drivers.nix
     ../../modules/networks.nix
-    ../../modules/amneziawg.nix
+    ../../modules/wireproxy.nix
     ../../modules/yubikey.nix
     ../../modules/vial.nix
     ../../modules/logitech.nix

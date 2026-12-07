@@ -7,6 +7,6 @@
     nvidiaOpen = true;
     intelBusId = "";
     nvidiaBusId = "PCI:1:0:0";
-    amneziaConfig = "amnezia_for_awg.conf";
+    wireproxyConfig = "amnezia_for_awg.conf";
   };
 }
