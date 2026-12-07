@@ -37,7 +37,7 @@ For network diagnostics, connectivity checks, and split-tunnel inspection tools,
 The network stack is modular and split into two specialized modules:
 
 ### 1. `modules/networks.nix` (Networking, Firewall, DNS & Split-Tunnel Bypass)
-- **Wi-Fi**: NetworkManager profiles are generated at boot from the encrypted `secrets/wifi.yaml` SOPS secret. Profiles are written to `/run` (never the Nix store) and use NetworkManager autoconnect priorities.
+- **Wi-Fi**: NetworkManager profiles are declared with `networking.networkmanager.ensureProfiles`. Credentials are extracted from flat top-level keys in the encrypted `secrets/wifi.yaml` by SOPS and supplied through a runtime environment file in `/run` (never the Nix store). `InitNetwork` uses autoconnect priority `100`; NetworkManager owns the system-wide connection, independent of the desktop session. Adding another managed network means adding its SOPS keys and declarative profile, then rebuilding.
 - **Firewall & Filtering**: Configures `networking.firewall` with `checkReversePath = "loose"` to prevent asymmetric return packet drops on split-tunnel routes.
 - **Split Tunnel (Domain Bypass)**:
   - Option `networking.bypass.enable` (defaults to `true`).
