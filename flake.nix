@@ -9,11 +9,17 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    nix-hyprland = {
+      url = "github:withoutboat/nix-hyprland";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     nix-home = {
       url = "github:withoutboat/nix-home";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.sops-nix.follows = "sops-nix";
       inputs.nur.follows = "nur";
+      inputs.nix-hyprland.follows = "nix-hyprland";
     };
 
     nur = {
@@ -27,7 +33,7 @@
     };
   };
 
-  outputs = { self, nixpkgs, nix-home, sops-nix, nur, stylix, ... }@inputs:
+  outputs = { self, nixpkgs, nix-home, nix-hyprland, sops-nix, nur, stylix, ... }@inputs:
   let
     system = "x86_64-linux";
 
