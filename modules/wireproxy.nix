@@ -43,7 +43,7 @@ let
 
     install -m 0600 "$source_config" "$runtime_config"
 
-    if grep -Eq '^[[:space:]]*\\[Socks5\\][[:space:]]*$' "$runtime_config"; then
+    if grep -Eq '^[[:space:]]*\[Socks5\][[:space:]]*$' "$runtime_config"; then
       echo "The AmneziaWG config already contains a [Socks5] section; refusing to risk a non-loopback listener." >&2
       exit 1
     fi
