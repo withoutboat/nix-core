@@ -51,6 +51,8 @@ journalctl -u awg-wireproxy.service -b
 
 The upstream project is [bropines/awg-wireproxy](https://github.com/bropines/awg-wireproxy). The package is pinned to v2.1.0 and its Linux amd64 release archive is hash-verified.
 
+> **Credential check:** This repository previously documented `secrets/amnezia_for_awg.conf` as containing intentionally published test keys. I did not decrypt or change that file. Confirm that it contains your own valid AmneziaWG profile before expecting a successful handshake; replace it if those test credentials are still present.
+
 ## Secret Management with sops-nix and YubiKey
 
 Encrypted secrets are managed using [sops-nix](https://github.com/Mic92/sops-nix) with [age-plugin-yubikey](https://github.com/str4d/age-plugin-yubikey). The private age key is stored in hardware on the YubiKey.
