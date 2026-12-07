@@ -2,7 +2,6 @@
 
 let
   wifiSecretFile = ../secrets/wifi.yaml;
-  hasWifiSecret = builtins.pathExists wifiSecretFile;
 
   bypassCfg = config.networking.bypass;
 
@@ -143,7 +142,7 @@ in
       };
     })
 
-    (lib.mkIf hasWifiSecret {
+    {
       sops.secrets = {
         wifi_ssid = {
           sopsFile = wifiSecretFile;
@@ -194,6 +193,6 @@ in
         wants = [ "sops-install-secrets.service" ];
         after = [ "sops-install-secrets.service" ];
       };
-    })
+    }
   ];
 }
