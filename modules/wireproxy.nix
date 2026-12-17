@@ -43,22 +43,20 @@ let
     {
       printf '\n[Socks5]\n'
       printf 'BindAddress = %s\n' '${cfg.proxyAddress}'
-      count=0
-
       if [ -f "$domains_file" ]; then
         while IFS= read -r domain || [ -n "$domain" ]; do
-          domain="$(printf '%s' "$domain" | \${pkgs.gnused}/bin/sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')"
+          domain="$(printf '%s' "$domain" | ${pkgs.gnused}/bin/sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')"
           case "$domain" in
             ""|\#*) continue ;;
           esac
 
-          if ! printf '%s\n' "$domain" | \${pkgs.gnugrep}/bin/grep -Eq '^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$'; then
+          if ! printf '%s\n' "$domain" | ${pkgs.gnugrep}/bin/grep -Eq '^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$'; then
             echo "Invalid domain in awg-domains.txt: $domain" >&2
             exit 1
           fi
 
-          domain="$(printf '%s' "$domain" | \${pkgs.coreutils}/bin/tr '[:upper:]' '[:lower:]')"
-          escaped_domain="$(printf '%s' "$domain" | \${pkgs.gnused}/bin/sed 's/\./\\./g')"
+          domain="$(printf '%s' "$domain" | ${pkgs.coreutils}/bin/tr '[:upper:]' '[:lower:]')"
+          escaped_domain="$(printf '%s' "$domain" | ${pkgs.gnused}/bin/sed 's/\./\\./g')"
           printf 'TunnelDomains = ^(.*\\.)?%s$\n' "$escaped_domain"
         done < "$domains_file"
       fi
