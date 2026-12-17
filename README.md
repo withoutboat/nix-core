@@ -39,7 +39,7 @@ For network diagnostics, connectivity checks, and split-tunnel inspection tools,
 - The encrypted `secrets/amnezia_for_awg.conf` is copied unchanged into `/run/wireproxy/config.conf`; the original file and credentials never enter the Nix store.
 - The service appends a local SOCKS5 listener and, when encrypted `secrets/awg-domains.txt` exists, one `TunnelDomains` regular expression per entry. The domain list is optional; without it the proxy starts with no domain-specific routing rules.
 - Domain entries are plain FQDNs, one per line. Empty lines and lines beginning with `#` are ignored. Matching covers the apex domain and all subdomains. URLs, ports, paths, wildcards and user-supplied regular expressions are rejected.
-- Both SOPS secrets restart `awg-wireproxy.service` when rotated. Updating the encrypted domain list therefore requires no Nix configuration change or system rebuild.
+- Configured SOPS secrets restart `awg-wireproxy.service` when rotated. Updating the encrypted domain list therefore requires no Nix configuration change or system rebuild.
 - The proxy listens only on `127.0.0.1:25344`. Applications must explicitly use SOCKS5; this is not a transparent system-wide VPN.
 
 If domain-based routing is needed, create the optional domain list locally and encrypt it with the configured YubiKey recipient:
